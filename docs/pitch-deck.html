@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>medicall — Pitch Deck</title>
+  <style>
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    * { box-sizing: border-box; }
+    html { background: #e4eae7; }
+    body { margin: 0; color: #16342e; font: 23px/1.4 system-ui, sans-serif; }
+    .slide { width: 13.3333in; height: 7.5in; padding: 100px 69px 69px; position: relative; overflow: hidden; background: #f6f7ef; break-after: page; }
+    .slide:last-child { break-after: auto; }
+    .dark { background: #123b32; color: #f5f6e8; }
+    .dark .muted { color: inherit; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 132px; letter-spacing: -.085em; font-weight: 650; line-height: .94; margin-bottom: 23px; }
+    h2 { font-weight: 650; font-size: 68px; line-height: 1; letter-spacing: -.069em; margin-bottom: 26px; max-width: 1010px; }
+    h3 { font-size: 28px; line-height: 1.05; font-weight: 680; letter-spacing: -.03em; margin-bottom: 11px; }
+    .lede { max-width: 850px; font-size: 28px; line-height: 1.34; }
+    .muted { color: #4c665c; }
+    .foot { position: absolute; bottom: 25px; left: 69px; right: 69px; display: flex; justify-content: space-between; border-top: 1px solid #a9bab0; padding-top: 12px; font-size: 13px; font-weight: 650; }
+    .dark .foot { border-color: #547067; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 32px; }
+    .grid.two { grid-template-columns: repeat(2, 1fr); }
+    .grid.four { grid-template-columns: repeat(4, 1fr); }
+    .card { border-radius: 16px; background: #e5eee5; padding: 23px; font-size: 19px; }
+    .dark .card { background: #234d42; }
+    .card.light { background: #d9e9ba; color: #16342e; }
+    .card-label { color: #426557; font-size: 14px; font-weight: 760; margin-bottom: 15px; }
+    .dark .card-label { color: #cbe1b9; }
+    .note { border-left: 4px solid #719655; margin-top: 25px; padding-left: 15px; font-size: 18px; }
+    .cover-copy { position: relative; z-index: 1; margin-top: 70px; }
+    .cover .lede { max-width: 580px; }
+    .cover-art { position: absolute; width: 540px; height: 438px; right: 16px; top: 126px; }
+    .figcaption { font-size: 17px; font-weight: 650; margin-top: 22px; }
+    @media screen { .slide { margin: 22px auto; box-shadow: 0 4px 30px #142d2a15; } }
+    @media print { * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+  </style>
+</head>
+<body>
+  <section class="slide dark cover" aria-label="Introduction">
+    <div class="cover-copy">
+      <h1>medicall</h1>
+      <p class="lede">The bridge between patient and doctor.</p>
+      <p class="figcaption muted">A voice-first receptionist for independent clinics.</p>
+    </div>
+    <svg class="cover-art" viewBox="0 0 520 424" aria-hidden="true">
+      <path fill="none" stroke="#58776b" stroke-width="1" d="M12 87H507M12 143H507M12 199H507M12 255H507M12 311H507M12 367H507M64 29V398M128 29V398M192 29V398M256 29V398M320 29V398M384 29V398M448 29V398" />
+      <path d="M50 280h48c36 0 53-14 75-49l37-59c15-24 24-30 45-30h14c21 0 30 6 45 30l37 59c22 35 39 49 75 49h45" fill="none" stroke="#c8e6a0" stroke-width="22" stroke-linecap="round" />
+      <path d="M50 318h59c39 0 70-22 94-61l35-57c7-10 11-13 20-13h8c9 0 13 3 20 13l35 57c24 39 55 61 94 61h56" fill="none" stroke="#78ab93" stroke-width="6" stroke-linecap="round" />
+      <circle cx="49" cy="280" r="19" fill="#e8f2d1" /><circle cx="471" cy="280" r="19" fill="#e8f2d1" />
+      <path d="M251 92v19m-29-10 8 18m51-18-8 18" stroke="#c8e6a0" stroke-width="5" stroke-linecap="round" />
+    </svg>
+    <footer class="foot"><span>Healthcare access hackathon MVP</span><span>Fictional clinic demo · Not a medical service</span><span>01 / 08</span></footer>
+  </section>
+
+  <section class="slide" aria-label="Problem and impact">
+    <h2>When the desk is busy, the phone still rings.</h2>
+    <p class="lede muted">A patient may only need hours, an appointment, or a way to reach the clinic. If no one can answer, even a routine request can mean another call.</p>
+    <div class="grid two">
+      <article class="card"><p class="card-label">For patients</p><h3>More effort to get an answer</h3><p>After-hours calls and language preferences can make routine scheduling harder.</p></article>
+      <article class="card"><p class="card-label">For staff</p><h3>Work repeats at the desk</h3><p>Routine questions and missed-call follow-up compete with in-person responsibilities.</p></article>
+    </div>
+    <p class="note muted">These are problem hypotheses. The MVP does not establish the frequency or cost of missed calls.</p>
+    <footer class="foot"><span>medicall · Healthcare access</span><span>02 / 08</span></footer>
+  </section>
+
+  <section class="slide" aria-label="Target users">
+    <h2>Start with one dental practice in Tamil Nadu.</h2>
+    <p class="lede muted">The first audience is a clinic with a small front desk, a predictable appointment schedule, and familiar repeat questions.</p>
+    <div class="grid">
+      <article class="card light"><p class="card-label">First use case</p><h3>Independent dental clinics</h3><p>Slot booking, opening hours, policies, and a clear staff callback queue.</p></article>
+      <article class="card"><p class="card-label">Other clinic types</p><h3>Outpatient and diagnostic</h3><p>Explore dermatology, diagnostic centres, fertility, and small outpatient teams after testing the dental workflow.</p></article>
+      <article class="card"><p class="card-label">Later geographies</p><h3>Bengaluru and Hyderabad</h3><p>Expand only when local language needs and clinic workflows are understood.</p></article>
+    </div>
+    <footer class="foot"><span>medicall · Initial clinic segment</span><span>03 / 08</span></footer>
+  </section>
+
+  <section class="slide dark" aria-label="Solution">
+    <h2>Let the receptionist handle routine requests.</h2>
+    <p class="lede muted">Give patients a clear next step and staff a record they can act on.</p>
+    <div class="grid">
+      <article class="card"><p class="card-label">01 / Inform</p><h3>Answer from clinic facts</h3><p>Use configured opening hours, location, services, fees, and policies.</p></article>
+      <article class="card"><p class="card-label">02 / Schedule</p><h3>Confirm an available demo slot</h3><p>Quote backend availability and confirm only after the demo booking is saved.</p></article>
+      <article class="card"><p class="card-label">03 / Hand off</p><h3>Queue a staff callback</h3><p>Give staff a work item with a status, not an unsupported promise of a live transfer.</p></article>
+    </div>
+    <p class="note muted">Administrative only: no diagnosis, prescriptions, or medical advice.</p>
+    <footer class="foot"><span>medicall · Browser demo, not telephony</span><span>04 / 08</span></footer>
+  </section>
+
+  <section class="slide" aria-label="How it works">
+    <h2>From “I need an appointment” to the staff calendar.</h2>
+    <div class="grid four">
+      <article class="card"><p class="card-label">01 / Ask</p><h3>Speak or type</h3><p>The simulated receptionist identifies the request and asks one question at a time.</p></article>
+      <article class="card"><p class="card-label">02 / Check</p><h3>Fetch open slots</h3><p>Choose the dentist and date. The server returns only available times in IST.</p></article>
+      <article class="card"><p class="card-label">03 / Confirm</p><h3>Review the details</h3><p>Choose a slot and check the fictional caller information before saving.</p></article>
+      <article class="card light"><p class="card-label">04 / Record</p><h3>See both entries</h3><p>The booking and call outcome are saved together and appear in the staff workspace.</p></article>
+    </div>
+    <p class="note muted">The demo uses Marina Dental Studio, a fictional clinic in Chennai.</p>
+    <footer class="foot"><span>medicall · Demo path</span><span>05 / 08</span></footer>
+  </section>
+
+  <section class="slide" aria-label="Technology">
+    <h2>A small stack with a clear booking guarantee.</h2>
+    <div class="grid">
+      <article class="card"><p class="card-label">Interface</p><h3>React + TypeScript</h3><p>Vite builds the staff workspace. Browser speech APIs are optional; typed and guided input always remain available.</p></article>
+      <article class="card"><p class="card-label">System of record</p><h3>Node.js + SQLite</h3><p>The REST API validates schedule rules and protects isolated demo workspaces. SQLite rejects conflicting bookings.</p></article>
+      <article class="card"><p class="card-label">Deployment</p><h3>Docker Compose</h3><p>One container, a persistent volume, and fictional seed data. Basic demo requires no API keys.</p></article>
+    </div>
+    <p class="note muted">A future phone integration needs an approved provider account, number provisioning, tested language quality and a working staff escalation path.</p>
+    <footer class="foot"><span>medicall · MVP architecture</span><span>06 / 08</span></footer>
+  </section>
+
+  <section class="slide dark" aria-label="Business and launch">
+    <h2>Earn a pilot before pricing the product.</h2>
+    <div class="grid two">
+      <article class="card"><p class="card-label">Model to test</p><h3>Per-clinic subscription</h3><p>Test a basic monthly plan with a usage allowance. Decide whether to pass through voice costs only after measuring minutes and support effort.</p></article>
+      <article class="card"><p class="card-label">Proposed rollout</p><h3>Interview → shadow → pilot</h3><p>Interview dental clinic owners in Tamil Nadu, review how calls are handled, then trial a small, consented after-hours workflow.</p></article>
+    </div>
+    <p class="note muted">No clinic partners, prices, committed revenue, or traction are claimed.</p>
+    <footer class="foot"><span>medicall · Proposed rollout</span><span>07 / 08</span></footer>
+  </section>
+
+  <section class="slide" aria-label="Limitations and validation">
+    <h2>What works in the demo is not yet a pilot result.</h2>
+    <div class="grid two">
+      <article class="card light"><p class="card-label">Demonstrated</p><h3>Single-clinic admin workflow</h3><p>Clinic FAQs, IST availability, bookings, staff callbacks, and call outcomes using fictional data.</p></article>
+      <article class="card"><p class="card-label">Not validated</p><h3>Telephony and Tamil</h3><p>No live number or transfer. English browser speech varies by device; Tamil is not yet validated. No real patients or clinical deployment.</p></article>
+    </div>
+    <p class="note muted">Next: measure booking completion, handoff time, and intent recovery in scripted Tamil and Indian English calls before a supervised pilot.</p>
+    <footer class="foot"><span>medicall · The bridge between patient and doctor</span><span>08 / 08</span></footer>
+  </section>
+</body>
+</html>

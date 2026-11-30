@@ -1,0 +1,298 @@
+.medical-voice {
+  --voice-navy: #142b3a;
+  --voice-muted: #49616a;
+  --voice-teal: #126459;
+  --voice-dark-teal: #094f46;
+  --voice-cream: #faf8f0;
+  --voice-paper: #fffdf8;
+  --voice-mint: #e4f2eb;
+  --voice-rule: #d4ded7;
+  --voice-danger: #7e301f;
+  container-type: inline-size;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  color: var(--voice-navy);
+  line-height: 1.5;
+}
+
+.medical-voice :where(*, *::before, *::after) { box-sizing: border-box; }
+.medical-voice :where(h2, h3, h4, p, ul) { margin: 0; }
+.medical-voice :where(button, input) { font: inherit; }
+.medical-voice button:not(:disabled), .medical-voice summary { cursor: pointer; }
+.medical-voice svg { flex: none; }
+.medical-voice :focus-visible { outline: 2px solid var(--voice-teal); outline-offset: 3px; }
+.medical-voice ::selection { background: #bce6d5; color: var(--voice-navy); }
+
+.medical-voice__intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+
+.medical-voice__intro h2 {
+  margin-bottom: 5px;
+  font-size: clamp(1.38rem, 3.5cqi, 1.9rem);
+  font-weight: 720;
+  line-height: 1.15;
+  letter-spacing: -0.027em;
+}
+
+.medical-voice__intro p { max-width: 65ch; color: var(--voice-muted); font-size: 0.92rem; }
+
+.medical-voice__tag {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 5px 11px;
+  border: 1px solid #c3dbce;
+  border-radius: 24px;
+  background: var(--voice-mint);
+  color: var(--voice-dark-teal);
+  font-size: 0.79rem;
+  font-weight: 700;
+}
+
+.medical-voice__privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 15px;
+  border: 1px solid var(--voice-rule);
+  border-radius: 10px;
+  background: var(--voice-cream);
+  color: var(--voice-muted);
+  font-size: 0.83rem;
+}
+
+.medical-voice__privacy svg { margin-top: 2px; color: var(--voice-teal); }
+.medical-voice__privacy p + p { margin-top: 4px; }
+.medical-voice__privacy strong { color: var(--voice-navy); }
+
+.medical-voice__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(240px, 1fr);
+  align-items: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.medical-voice__conversation {
+  display: grid;
+  min-width: 0;
+  border: 1px solid var(--voice-rule);
+  border-radius: 14px;
+  background: var(--voice-paper);
+}
+
+.medical-voice__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 12px 15px;
+  border-radius: 13px 13px 0 0;
+  background: var(--voice-navy);
+  color: #eff8f4;
+}
+
+.medical-voice__bar :focus-visible { outline-color: #9de4d0; }
+.medical-voice__bar-title { display: flex; min-width: 0; align-items: center; gap: 10px; }
+.medical-voice__bar-title h3 { font-size: 1rem; line-height: 1.25; }
+.medical-voice__bar-title p { color: #bdd7d9; font-size: 0.79rem; overflow-wrap: anywhere; }
+
+.medical-voice__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: #214450;
+  color: #b3edda;
+}
+
+.medical-voice__reset {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid #57737b;
+  border-radius: 8px;
+  background: transparent;
+  color: #eff8f4;
+  font-size: 0.8rem;
+}
+
+.medical-voice__reset:hover:not(:disabled) { background: #214450; }
+.medical-voice__reset:disabled { opacity: 0.55; }
+
+.medical-voice__directory {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 7px 15px;
+  border-bottom: 1px solid var(--voice-rule);
+  color: var(--voice-muted);
+  font-size: 0.82rem;
+}
+
+.medical-voice__transcript {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  height: clamp(238px, 32vh, 330px);
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 17px 15px;
+  scrollbar-color: #a5bfb6 transparent;
+}
+
+.medical-voice__transcript:focus-visible { outline-offset: -4px; }
+.medical-voice__turn { max-width: min(100%, 49ch); min-width: 0; }
+.medical-voice__turn[data-speaker='visitor'] { align-self: flex-end; text-align: right; }
+.medical-voice__speaker { display: block; margin: 0 3px 3px; color: var(--voice-muted); font-size: 0.75rem; font-weight: 700; }
+
+.medical-voice__bubble {
+  padding: 10px 12px;
+  border-radius: 3px 12px 12px 12px;
+  background: var(--voice-mint);
+  font-size: 0.92rem;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.medical-voice__turn[data-speaker='visitor'] .medical-voice__bubble { border-radius: 12px 3px 12px 12px; background: #e9eef2; }
+.medical-voice__turn[data-safety] .medical-voice__bubble { border: 1px solid #d9ab9d; background: #fbefe8; color: var(--voice-danger); font-weight: 650; }
+
+.medical-voice__controls {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 15px 15px;
+  border-top: 1px solid var(--voice-rule);
+}
+
+.medical-voice__audio { display: flex; flex-wrap: wrap; gap: 6px; }
+.medical-voice__audio button,
+.medical-voice__choice,
+.medical-voice__compose button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #b9d0c6;
+  border-radius: 8px;
+  background: var(--voice-paper);
+  color: var(--voice-dark-teal);
+  font-size: 0.83rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.medical-voice__audio button:hover:not(:disabled),
+.medical-voice__audio button[aria-pressed='true'],
+.medical-voice__choice:hover { background: var(--voice-mint); border-color: var(--voice-teal); }
+
+.medical-voice__audio button:disabled { background: #f2f1e9; border-color: var(--voice-rule); color: var(--voice-muted); }
+.medical-voice__speech-status { min-height: 1.2em; color: var(--voice-muted); font-size: 0.79rem; }
+.medical-voice__form { display: grid; gap: 4px; min-width: 0; }
+.medical-voice__form label { font-size: 0.83rem; font-weight: 700; }
+.medical-voice__compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+
+.medical-voice__compose input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #a9c3ba;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--voice-navy);
+  caret-color: var(--voice-teal);
+  font-size: 1rem;
+}
+
+.medical-voice__compose input::placeholder { color: var(--voice-muted); }
+.medical-voice__compose input:disabled { background: #f2f1e9; }
+.medical-voice__compose button { padding-inline: 13px; border-color: var(--voice-teal); background: var(--voice-teal); color: #fff; }
+.medical-voice__compose button:hover:not(:disabled) { background: var(--voice-dark-teal); }
+.medical-voice__compose button:disabled { border-color: #c5d7ce; background: var(--voice-mint); color: var(--voice-muted); }
+
+.medical-voice__guide {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--voice-rule);
+  border-radius: 14px;
+  background: var(--voice-cream);
+}
+
+.medical-voice__guide h3 { font-size: 1.07rem; line-height: 1.25; }
+.medical-voice__guide h4 { font-size: 0.93rem; }
+.medical-voice__guide p { color: var(--voice-muted); font-size: 0.83rem; }
+.medical-voice__guide-step { display: grid; gap: 8px; }
+.medical-voice__starter-list { list-style: none; padding: 0; border-top: 1px solid var(--voice-rule); }
+
+.medical-voice__starter-list button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 43px;
+  padding: 7px 5px;
+  border: 0;
+  border-bottom: 1px solid var(--voice-rule);
+  background: transparent;
+  color: var(--voice-dark-teal);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.medical-voice__starter-list button:hover { background: var(--voice-mint); }
+.medical-voice__starter-list li:last-child button { color: var(--voice-danger); }
+.medical-voice__more summary { padding-block: 5px; color: var(--voice-dark-teal); font-size: 0.82rem; font-weight: 700; }
+.medical-voice__more .medical-voice__choices { margin-top: 5px; }
+.medical-voice__choices, .medical-voice__step-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.medical-voice__choice { max-width: 100%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.medical-voice__link {
+  justify-self: start;
+  min-height: 34px;
+  padding: 4px 3px;
+  border: 0;
+  background: transparent;
+  color: var(--voice-dark-teal);
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.19em;
+}
+
+.medical-voice__guide .medical-voice__guide-note { padding-top: 9px; border-top: 1px solid var(--voice-rule); font-size: 0.78rem; }
+.medical-voice__limits { display: flex; align-items: flex-start; gap: 7px; color: var(--voice-muted); font-size: 0.82rem; }
+.medical-voice__limits svg { margin-top: 2px; color: var(--voice-teal); }
+
+@container (max-width: 700px) {
+  .medical-voice__layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container (max-width: 370px) {
+  .medical-voice__bar, .medical-voice__controls, .medical-voice__transcript { padding-inline: 10px; }
+  .medical-voice__bar-title { gap: 6px; }
+  .medical-voice__mark { width: 30px; height: 32px; }
+  .medical-voice__audio button { padding-inline: 7px; }
+}
