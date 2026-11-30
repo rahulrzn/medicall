@@ -1,0 +1,11 @@
+.manage-booking__body, .manage-booking__stack { display: grid; gap: 12px; }
+.manage-booking__body { padding: 12px 18px 18px; border-top: 1px solid var(--line); }
+.manage-booking__body > h3 { font-family: var(--display); font-size: 21px; font-weight: 400; line-height: 1.2; }
+.manage-booking__body > p { color: var(--muted); }
+.manage-booking__visit { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; min-width: 0; }
+.manage-booking__visit strong, .manage-booking__visit time { display: block; overflow-wrap: anywhere; }
+.manage-booking__visit time { color: var(--muted); font-size: 13px; }
+.manage-booking__compare > div { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); }
+.manage-booking__compare > div:last-child { border-bottom: 1px solid var(--line); }
+.manage-booking__compare dt { color: var(--muted); font-size: 12px; font-weight: 600; }
+.manage-booking__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

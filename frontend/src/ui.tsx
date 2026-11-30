@@ -4,6 +4,13 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { humanize } from './dates';
 
+export function BrandMark() {
+  return <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <path d="M6 23V13m20 10V13M6 17c5-7 15-7 20 0M3 21h26" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    <path d="M11 14v7m5-8v8m5-7v7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>;
+}
+
 export function PageHeader({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
     <header className="page-heading">

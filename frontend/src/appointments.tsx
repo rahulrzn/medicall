@@ -1,17 +1,20 @@
-import { CalendarClock, CalendarDays, CalendarPlus, CheckCircle2, Plus } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Plus } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent, Ref } from 'react';
-import { ApiError, createAppointment, errorMessage, getAvailability, updateAppointment } from './api';
-import type { Appointment, Doctor } from './api';
-import { compareAppointments, formatDate } from './dates';
+import { ApiError, errorMessage } from './api';
+import type { Appointment, Doctor, WorkspaceApi } from './api';
+import { compareAppointments, formatDate, formatMonth } from './dates';
 import { EmptyState, ErrorBox, Loading, Modal, PageHeader, PanelHeader, Status } from './ui';
 
 type SlotResult = { key: string; slots: string[]; error?: string };
 type AppointmentAction = { kind: 'reschedule' | 'cancel'; appointment: Appointment };
 
-const demoPhone = /^00000000[0-9]{2}$/;
+export const demoPhone = /^00000000[0-9]{2}$/;
 
-function BookingForm({ doctors, today, version, edit, doctorRef, onSaving, onSave, onDismiss }: {
+type AppointmentApi = Pick<WorkspaceApi, 'getAvailability' | 'createAppointment' | 'updateAppointment'>;
+
+function BookingForm({ api, doctors, today, version, edit, doctorRef, onSaving, onSave, onDismiss, onStale }: {
+  api: AppointmentApi;
   doctors: Doctor[];
   today: string;
   version: number;
@@ -20,6 +23,7 @@ function BookingForm({ doctors, today, version, edit, doctorRef, onSaving, onSav
   onSaving?: (saving: boolean) => void;
   onSave: (appointment: Appointment) => void;
   onDismiss?: () => void;
+  onStale?: () => void;
 }) {
   const id = useId();
   const [doctorId, setDoctorId] = useState(edit?.doctorId ?? doctors[0]?.id ?? '');
@@ -41,14 +45,14 @@ function BookingForm({ doctors, today, version, edit, doctorRef, onSaving, onSav
   useEffect(() => {
     if (!canQuery) return;
     const controller = new AbortController();
-    getAvailability(doctorId, date, controller.signal).then(
+    api.getAvailability(doctorId, date, controller.signal).then(
       ({ slots }) => { if (!controller.signal.aborted) setResult({ key, slots: [...new Set(slots)].sort() }); },
       (failure: unknown) => {
         if (!controller.signal.aborted) setResult({ key, slots: [], error: errorMessage(failure, 'Could not load available slots. Try again.') });
       },
     );
     return () => controller.abort();
-  }, [canQuery, doctorId, date, key]);
+  }, [api, canQuery, doctorId, date, key]);
 
   function resetSelection() {
     setTime('');
@@ -69,15 +73,20 @@ function BookingForm({ doctors, today, version, edit, doctorRef, onSaving, onSav
     onSaving?.(true);
     try {
       const { appointment } = edit
-        ? await updateAppointment(edit.id, { date, time: availableTime })
-        : await createAppointment({ doctorId, date, time: availableTime, patientName: name, phone });
+        ? await api.updateAppointment(edit, { date, time: availableTime })
+        : await api.createAppointment({ doctorId, date, time: availableTime, patientName: name, phone });
       setTime('');
       setPatientName('');
       setPhone('');
       onSave(appointment);
     } catch (failure) {
+      if (onStale && failure instanceof ApiError && failure.code === 'appointment_changed') {
+        onStale();
+        return;
+      }
       setProblem(errorMessage(failure, edit ? 'Could not reschedule the appointment. Try again.' : 'Could not book the appointment. Try again.'));
-      if (failure instanceof ApiError && (failure.status === 409 || failure.code === 'slot_unavailable')) {
+      if (failure instanceof ApiError &&
+          (failure.status === 409 || failure.code === 'invalid_slot' || failure.code === 'slot_unavailable')) {
         setTime('');
         setRetry((attempt) => attempt + 1);
       }
@@ -131,20 +140,22 @@ function BookingForm({ doctors, today, version, edit, doctorRef, onSaving, onSav
       <div className={edit ? 'dialog-actions' : 'booking-actions'}>
         {onDismiss ? <button type="button" className="btn btn-secondary" disabled={saving} onClick={onDismiss}>Keep original</button> : null}
         <button type="submit" className="btn btn-primary" disabled={saving || !availableTime}>
-          <CalendarPlus aria-hidden="true" size={17} />{saving ? 'Saving…' : edit ? 'Save new time' : 'Book appointment'}
+          {saving ? 'Saving…' : edit ? 'Save new time' : 'Book appointment'}
         </button>
       </div>
     </form>
   );
 }
 
-function AppointmentDialog({ action, doctors, today, version, onDismiss, onSave }: {
+function AppointmentDialog({ api, action, doctors, today, version, onDismiss, onSave, onStale }: {
+  api: AppointmentApi;
   action: AppointmentAction;
   doctors: Doctor[];
   today: string;
   version: number;
   onDismiss: () => void;
   onSave: (appointment: Appointment) => void;
+  onStale: () => void;
 }) {
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState('');
@@ -154,9 +165,13 @@ function AppointmentDialog({ action, doctors, today, version, onDismiss, onSave 
     setSaving(true);
     setProblem('');
     try {
-      const result = await updateAppointment(appointment.id, { status: 'cancelled' });
+      const result = await api.updateAppointment(appointment, { status: 'cancelled' });
       onSave(result.appointment);
     } catch (failure) {
+      if (failure instanceof ApiError && failure.code === 'appointment_changed') {
+        onStale();
+        return;
+      }
       setProblem(errorMessage(failure, 'Could not cancel this appointment. Try again.'));
     } finally {
       setSaving(false);
@@ -167,7 +182,7 @@ function AppointmentDialog({ action, doctors, today, version, onDismiss, onSave 
     <Modal title={kind === 'cancel' ? 'Cancel appointment' : 'Reschedule appointment'} locked={saving} onDismiss={onDismiss}>
       {(descriptionId) => <>
         <p className="dialog-copy" id={descriptionId}><strong>{appointment.patientName}</strong> · {formatDate(appointment.date)} at {appointment.time} IST.{kind === 'cancel' ? ' The appointment will stay in the schedule as cancelled.' : ' Choose a new date and time with the same doctor.'}</p>
-        {kind === 'reschedule' ? <BookingForm doctors={doctors} today={today} version={version} edit={appointment} onSaving={setSaving} onDismiss={onDismiss} onSave={onSave} /> : <>
+        {kind === 'reschedule' ? <BookingForm api={api} doctors={doctors} today={today} version={version} edit={appointment} onSaving={setSaving} onDismiss={onDismiss} onSave={onSave} onStale={onStale} /> : <>
           {problem ? <ErrorBox message={problem} /> : null}
           <div className="dialog-actions">
             <button type="button" className="btn btn-secondary" disabled={saving} onClick={onDismiss}>Keep appointment</button>
@@ -179,23 +194,40 @@ function AppointmentDialog({ action, doctors, today, version, onDismiss, onSave 
   );
 }
 
-export function Appointments({ doctors, appointments, today, openBooking, onChange }: {
+const allAppointments = { query: '', doctor: 'all', range: 'all', status: 'all' };
+
+export function Appointments({ api, doctors, appointments, today, openBooking, onChange, onRefresh }: {
+  api: AppointmentApi;
   doctors: Doctor[];
   appointments: Appointment[];
   today: string;
   openBooking: boolean;
   onChange: (appointment: Appointment) => void;
+  onRefresh: () => void;
 }) {
-  const [filter, setFilter] = useState('all');
+  const [filters, setFilters] = useState(allAppointments);
   const [action, setAction] = useState<AppointmentAction | null>(null);
   const [version, setVersion] = useState(0);
   const [notice, setNotice] = useState('');
+  const [showConflict, setShowConflict] = useState(false);
   const bookingPanel = useRef<HTMLElement>(null);
   const schedulePanel = useRef<HTMLElement>(null);
   const doctorSelect = useRef<HTMLSelectElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const doctorNames = new Map(doctors.map((doctor) => [doctor.id, doctor.name]));
-  const visible = appointments.filter((item) => filter === 'all' || item.status === filter).sort(compareAppointments);
+  const query = filters.query.trim().normalize('NFC').toLowerCase();
+  const weekEnd = new Date(Date.parse(`${today}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10);
+  const filtered = Boolean(filters.query || filters.doctor !== 'all' || filters.range !== 'all' || filters.status !== 'all');
+
+  function matches(appointment: Appointment) {
+    return (filters.doctor === 'all' || filters.doctor === appointment.doctorId) &&
+      (filters.status === 'all' || filters.status === appointment.status) &&
+      (filters.range === 'all' || (filters.range === 'today' ? appointment.date === today : appointment.date >= today && appointment.date <= weekEnd)) &&
+      (!query || appointment.patientName.normalize('NFC').toLowerCase().includes(query) || appointment.phone.includes(query));
+  }
+
+  const visible = appointments.filter(matches).sort(compareAppointments);
 
   function focusBooking() {
     bookingPanel.current?.scrollIntoView({ block: 'nearest' });
@@ -209,6 +241,13 @@ export function Appointments({ doctors, appointments, today, openBooking, onChan
     return () => cancelAnimationFrame(frame);
   }, [openBooking]);
 
+  function openAction(nextAction: AppointmentAction, button: HTMLButtonElement) {
+    trigger.current = button;
+    setShowConflict(false);
+    setNotice('');
+    setAction(nextAction);
+  }
+
   function dismissAction() {
     setAction(null);
     requestAnimationFrame(() => {
@@ -217,52 +256,85 @@ export function Appointments({ doctors, appointments, today, openBooking, onChan
     });
   }
 
+  function refreshChangedAppointment() {
+    setShowConflict(true);
+    setVersion((current) => current + 1);
+    dismissAction();
+    onRefresh();
+  }
+
   function save(appointment: Appointment) {
     const message = action?.kind === 'cancel' ? 'Appointment cancelled' : action?.kind === 'reschedule' ? 'Appointment rescheduled' : 'Appointment booked';
     onChange(appointment);
     setVersion((current) => current + 1);
     setNotice(`${message}: ${appointment.patientName}, ${formatDate(appointment.date)} at ${appointment.time} IST.`);
-    if (filter !== 'all' && filter !== appointment.status) setFilter('all');
+    if (!matches(appointment)) setFilters(allAppointments);
     if (action) dismissAction();
   }
 
   return (
     <>
-      <PageHeader title="Appointments" description="View the schedule, find an open slot, or update a booking." action={<button className="btn btn-primary" type="button" onClick={focusBooking}><Plus size={18} aria-hidden="true" />New appointment</button>} />
+      <PageHeader title="Appointments" description="Review the clinic schedule and manage bookings." action={<button className="btn btn-secondary" type="button" onClick={focusBooking}><Plus size={16} aria-hidden="true" />New appointment</button>} />
       <div role="status" className={notice ? 'success-notice' : 'sr-only'}>{notice ? <><CheckCircle2 size={18} aria-hidden="true" /><span>{notice}</span></> : null}</div>
+      {showConflict ? <ErrorBox message="This appointment changed. Review the latest schedule before trying again." /> : null}
       <div className="appointments-grid">
         <section className="panel schedule-panel" ref={schedulePanel} tabIndex={-1} aria-label="Appointment schedule">
-          <PanelHeader title="Schedule" description="All appointments use clinic time (IST).">
-            <select className="status-filter" aria-label="Appointment status" value={filter} onChange={(event) => setFilter(event.target.value)}>
-              <option value="all">All statuses</option><option value="booked">Booked</option><option value="cancelled">Cancelled</option>
-            </select>
-          </PanelHeader>
-          {visible.length === 0 ? <EmptyState icon={CalendarDays} title={appointments.length ? 'No matching appointments' : 'No appointments yet'} text={appointments.length ? 'Select another status to see more bookings.' : 'Find an open slot to add a fictional patient booking.'} /> : (
+          <PanelHeader title="Schedule" description="All appointments use clinic time (IST)." />
+          <div className="schedule-filters" role="group" aria-label="Schedule filters">
+            <label>Search appointments
+              <input ref={searchInput} type="search" placeholder="Name or phone" value={filters.query} onChange={(event) => setFilters({ ...filters, query: event.target.value })} />
+            </label>
+            <label>Date range
+              <select value={filters.range} onChange={(event) => setFilters({ ...filters, range: event.target.value })}>
+                <option value="all">All dates</option><option value="today">Today</option><option value="week">Next 7 days</option>
+              </select>
+            </label>
+            <label>Doctor
+              <select aria-label="Schedule doctor" value={filters.doctor} onChange={(event) => setFilters({ ...filters, doctor: event.target.value })}>
+                <option value="all">All doctors</option>
+                {doctors.map(({ id, name }) => <option value={id} key={id}>{name}</option>)}
+              </select>
+            </label>
+            <label>Status
+              <select aria-label="Appointment status" value={filters.status} onChange={(event) => setFilters({ ...filters, status: event.target.value })}>
+                <option value="all">All statuses</option><option value="booked">Booked</option><option value="cancelled">Cancelled</option>
+              </select>
+            </label>
+          </div>
+          <div className="schedule-results">
+            <p aria-live="polite" aria-atomic="true">{filtered ? `${visible.length} of ${appointments.length} appointments` : `${visible.length} ${visible.length === 1 ? 'appointment' : 'appointments'}`}</p>
+            {filtered ? <button type="button" className="btn btn-quiet btn-small" onClick={() => {
+              setFilters(allAppointments);
+              searchInput.current?.focus();
+            }}>Clear filters</button> : null}
+          </div>
+          {visible.length === 0 ? <EmptyState icon={CalendarDays} title={appointments.length ? 'No matching appointments' : 'No appointments yet'} text={appointments.length ? 'Try a different name, date, doctor or status.' : 'Find an open slot to add a fictional patient booking.'} /> : (
+            <>
+            <div className="ledger-columns schedule-columns" aria-hidden="true"><span>Time (IST)</span><span>Patient and doctor</span><span>Status and actions</span></div>
             <ul className="data-list">
               {visible.map((appointment) => (
                 <li key={appointment.id} className="schedule-record">
-                  <div className="schedule-record-top">
-                    <div className="schedule-time"><CalendarClock size={17} aria-hidden="true" /><time dateTime={`${appointment.date}T${appointment.time}+05:30`}>{formatDate(appointment.date)} <strong>{appointment.time}</strong></time></div>
+                  <time className="schedule-time" dateTime={`${appointment.date}T${appointment.time}+05:30`} aria-label={`${formatDate(appointment.date)} at ${appointment.time} IST`}><strong>{appointment.time}</strong><span>{appointment.date.slice(8)} {formatMonth(appointment.date)} {appointment.date.slice(0, 4)}</span></time>
+                  <div className="row-text"><h3>{appointment.patientName}</h3><p>{doctorNames.get(appointment.doctorId) ?? 'Doctor not listed'}</p><p className="numeric">{appointment.phone}</p></div>
+                  <div className="schedule-work">
                     <Status value={appointment.status} />
-                  </div>
-                  <div className="schedule-record-bottom">
-                    <div className="row-text"><h3>{appointment.patientName}</h3><p>{doctorNames.get(appointment.doctorId) ?? 'Doctor not listed'} · <span className="numeric">{appointment.phone}</span></p></div>
                     {appointment.status === 'booked' ? <div className="schedule-actions" role="group" aria-label={`Actions for ${appointment.patientName}`}>
-                      <button type="button" className="btn btn-secondary btn-small" onClick={(event) => { trigger.current = event.currentTarget; setAction({ kind: 'reschedule', appointment }); }}>Reschedule</button>
-                      <button type="button" className="btn btn-quiet btn-small" onClick={(event) => { trigger.current = event.currentTarget; setAction({ kind: 'cancel', appointment }); }}>Cancel</button>
+                      <button type="button" className="btn btn-secondary btn-small" onClick={(event) => openAction({ kind: 'reschedule', appointment }, event.currentTarget)}>Reschedule</button>
+                      <button type="button" className="btn btn-quiet btn-small" onClick={(event) => openAction({ kind: 'cancel', appointment }, event.currentTarget)}>Cancel</button>
                     </div> : null}
                   </div>
                 </li>
               ))}
             </ul>
+            </>
           )}
         </section>
         <section className="panel booking-panel" ref={bookingPanel} tabIndex={-1} aria-label="Find a slot">
           <PanelHeader title="Find a slot" description="Book a visit for a fictional patient." />
-          <BookingForm doctors={doctors} today={today} version={version} doctorRef={doctorSelect} onSave={save} />
+          <BookingForm api={api} doctors={doctors} today={today} version={version} doctorRef={doctorSelect} onSave={save} />
         </section>
       </div>
-      {action ? <AppointmentDialog action={action} doctors={doctors} today={today} version={version} onDismiss={dismissAction} onSave={save} /> : null}
+      {action ? <AppointmentDialog api={api} action={action} doctors={doctors} today={today} version={version} onDismiss={dismissAction} onSave={save} onStale={refreshChangedAppointment} /> : null}
     </>
   );
 }

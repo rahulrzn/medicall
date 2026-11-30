@@ -62,6 +62,9 @@ export type Overview = {
 type BookingDetails = Pick<Appointment, 'doctorId' | 'date' | 'time' | 'patientName' | 'phone'>;
 type AppointmentChange = { status: 'cancelled' } | Pick<Appointment, 'date' | 'time'>;
 type Availability = { doctorId: string; date: string; slots: string[] };
+type CallbackDetails = Pick<Callback, 'callerName' | 'phone'> & { reason: 'staff' };
+export type WorkspaceOverview = Omit<Overview, 'calls'> & { calls?: Call[] };
+export type Staff = { username: string; role: 'staff' | 'admin'; workspaceKey: string };
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number, readonly code?: string) {
@@ -101,26 +104,84 @@ export function startSession() {
   return session;
 }
 
-export const getOverview = (signal: AbortSignal) => request<Overview>('/overview', { signal });
-
-export function getAvailability(doctorId: string, date: string, signal: AbortSignal) {
-  const query = new URLSearchParams({ doctorId, date });
-  return request<Availability>(`/availability?${query}`, { signal });
+function workspaceApi<Data extends WorkspaceOverview>(send: typeof request) {
+  return {
+    getOverview: (signal: AbortSignal) => send<Data>('/overview', { signal }),
+    getAvailability(doctorId: string, date: string, signal: AbortSignal) {
+      const query = new URLSearchParams({ doctorId, date });
+      return send<Availability>(`/availability?${query}`, { signal });
+    },
+    createAppointment: (details: BookingDetails) => send<{ appointment: Appointment }>('/appointments', {
+      method: 'POST', body: JSON.stringify(details),
+    }),
+    updateAppointment: ({ id, date, time, status }: Appointment, change: AppointmentChange) => send<{ appointment: Appointment }>(
+      `/appointments/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ ...change, expected: { date, time, status } }) },
+    ),
+    createCallback: (details: CallbackDetails) => send<{ callback: Callback }>('/callbacks', {
+      method: 'POST', body: JSON.stringify(details),
+    }),
+    completeCallback: (id: string) => send<{ callback: Callback }>(
+      `/callbacks/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status: 'completed' }) },
+    ),
+  };
 }
 
-export const createAppointment = (details: BookingDetails) => request<{ appointment: Appointment }>('/appointments', {
-  method: 'POST', body: JSON.stringify(details),
+export type WorkspaceApi = ReturnType<typeof workspaceApi<WorkspaceOverview>>;
+export const demoApi = workspaceApi<Overview>(request);
+
+function staffRequest<Result>(path: string, options?: RequestInit) {
+  return request<Result>(`/staff${path}`, { ...options, cache: 'no-store', redirect: 'error' });
+}
+
+type StaffResponse = { staff: Staff };
+export const getStaffSession = (signal: AbortSignal) => staffRequest<StaffResponse>('/session', { signal });
+export const signInStaff = (username: string, password: string, signal: AbortSignal) => staffRequest<StaffResponse>('/login', {
+  method: 'POST', body: JSON.stringify({ username, password }), signal,
+});
+export const signOutStaff = (signal: AbortSignal) => staffRequest<{ signedOut: true }>('/logout', {
+  method: 'POST', body: '{}', signal,
 });
 
-export const updateAppointment = (id: string, change: AppointmentChange) => request<{ appointment: Appointment }>(
-  `/appointments/${encodeURIComponent(id)}`,
-  { method: 'PATCH', body: JSON.stringify(change) },
-);
+export function createStaffWorkspace(staff: Staff, onSessionEnd: (disabled: boolean) => void) {
+  const lifetime = new AbortController();
 
-export const completeCallback = (id: string) => request<{ callback: Callback }>(
-  `/callbacks/${encodeURIComponent(id)}`,
-  { method: 'PATCH', body: JSON.stringify({ status: 'completed' }) },
-);
+  function endSession(disabled = false) {
+    if (lifetime.signal.aborted) return;
+    lifetime.abort();
+    onSessionEnd(disabled);
+  }
+
+  async function send<Result>(path: string, options?: RequestInit) {
+    lifetime.signal.throwIfAborted();
+    const signal = options?.signal ? AbortSignal.any([lifetime.signal, options.signal]) : lifetime.signal;
+    try {
+      return await staffRequest<Result>(path, { ...options, signal });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) endSession();
+      throw error;
+    }
+  }
+
+  async function checkSession(signal: AbortSignal) {
+    try {
+      const { staff: current } = await send<StaffResponse>('/session', { signal });
+      if (current.username !== staff.username || current.workspaceKey !== staff.workspaceKey || current.role !== staff.role) endSession();
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) endSession(true);
+      throw error;
+    }
+  }
+
+  return {
+    staff,
+    api: workspaceApi<Omit<Overview, 'calls'>>(send),
+    getCalls: (signal: AbortSignal) => send<{ calls: Call[] }>('/calls', { signal }),
+    checkSession,
+    close: () => lifetime.abort(),
+  };
+}
+
+export type StaffWorkspace = ReturnType<typeof createStaffWorkspace>;
 
 export function errorMessage(error: unknown, fallback: string) {
   return error instanceof ApiError ? error.message : fallback;

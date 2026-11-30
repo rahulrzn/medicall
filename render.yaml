@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: medicall-demo
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: HOST
+        value: "0.0.0.0"
+      - key: PORT
+        value: "10000"
+      - key: DB_PATH
+        value: ":memory:"
+      - key: MEDICALL_AI_MODE
+        value: "off"

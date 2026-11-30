@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const englishIndia = 'en-IN';
-type RecognitionResult = ArrayLike<{ transcript: string }> & { isFinal?: boolean };
+type RecognitionResult = ArrayLike<{ transcript: string }> & { isFinal: boolean };
 type Recognition = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
+  onaudiostart: (() => void) | null;
+  onaudioend: (() => void) | null;
   onresult: ((event: { resultIndex: number; results: ArrayLike<RecognitionResult> }) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
@@ -16,110 +18,137 @@ type Browser = Window & {
   SpeechRecognition?: new () => Recognition;
   webkitSpeechRecognition?: new () => Recognition;
 };
-type Capture = { recognition: Recognition; timer: ReturnType<typeof setTimeout> };
+type ActiveCapture = 'requesting' | 'listening' | 'processing';
+type CaptureFailure = 'permission-denied' | 'unavailable' | 'error';
+type CaptureState = { phase: 'idle' | ActiveCapture | CaptureFailure; status: string };
+type Capture = { recognition: Recognition; timer?: ReturnType<typeof setTimeout> };
+type Playback = { utterance: SpeechSynthesisUtterance; timer?: ReturnType<typeof setTimeout> };
+type PlaybackState = { phase: 'idle' | 'starting' | 'responding' | 'error'; status: string };
+
+const captureSteps = {
+  requesting: { status: 'Waiting for the browser to allow microphone access and start audio.', timeout: 30_000, failure: 'Timed out waiting for the microphone. Check the browser’s permission prompt or use text.' },
+  listening: { status: 'Listening for one message. Use Stop audio to interrupt.', timeout: 15_000, failure: 'Microphone capture timed out. Try a shorter message or use text.' },
+  processing: { status: 'Audio capture ended. Waiting for the browser to transcribe it.', timeout: 10_000, failure: 'Timed out processing speech. Try again or use text.' },
+} as const;
+const playbackError = 'The browser couldn’t read that reply aloud. The reply is available in text.';
 
 function recognitionConstructor() {
-  if (typeof window === 'undefined') return;
   const browser = window as Browser;
   return browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
 }
 
-function clearCapture(capture: Capture) {
-  clearTimeout(capture.timer);
-  const { recognition } = capture;
-  recognition.onresult = recognition.onerror = recognition.onend = null;
-  try { recognition.abort(); } catch { return; }
-}
-
-function recognitionError(code: string) {
+function recognitionError(code: string): CaptureState {
   switch (code) {
+    case 'NotAllowedError':
+    case 'SecurityError':
     case 'not-allowed':
+      return { phase: 'permission-denied', status: 'Microphone access is blocked. Allow microphone access in this site’s permissions and check your system privacy settings, then retry here or use text.' };
     case 'service-not-allowed':
-      return 'Microphone access is blocked. Check browser permissions, or use text.';
+      return { phase: 'error', status: 'The browser blocked its speech recognition service. Check browser or managed-device settings, or use text.' };
+    case 'NotFoundError':
+    case 'NotReadableError':
     case 'audio-capture':
-      return 'The browser couldn’t access a microphone. You can use text instead.';
+      return { phase: 'unavailable', status: 'No usable microphone. Connect or select an input device and close other apps using it, then retry or use text.' };
     case 'no-speech':
-      return 'No speech was captured. Try the mic again or type your message.';
+      return { phase: 'error', status: 'No speech was captured. Try the mic again or type your message.' };
     case 'language-not-supported':
-      return 'The browser doesn’t support English (India) recognition. Use text instead.';
+      return { phase: 'error', status: 'The browser doesn’t support English (India) recognition. Use text instead.' };
     case 'network':
-      return 'The browser’s speech service couldn’t connect. You can still use text.';
+      return { phase: 'error', status: 'The browser’s speech service couldn’t connect. You can still use text.' };
     default:
-      return 'Speech recognition stopped. Try again or type your message.';
+      return { phase: 'error', status: 'Speech recognition stopped. Try again or type your message.' };
   }
 }
 
 export function useBrowserSpeech() {
   const capture = useRef<Capture | null>(null);
-  const currentUtterance = useRef<SpeechSynthesisUtterance | null>(null);
-  const [listening, setListening] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
-  const [notice, setNotice] = useState('');
-  const canListen = typeof recognitionConstructor() === 'function';
-  const canSpeak = typeof window !== 'undefined' && typeof window.speechSynthesis?.speak === 'function' &&
-    typeof SpeechSynthesisUtterance !== 'undefined';
+  const playback = useRef<Playback | null>(null);
+  const [captureState, setCaptureState] = useState<CaptureState>({ phase: 'idle', status: '' });
+  const [playbackState, setPlaybackState] = useState<PlaybackState>({ phase: 'idle', status: '' });
+  const canListen = window.isSecureContext && typeof recognitionConstructor() === 'function';
+  const canSpeak = typeof window.speechSynthesis?.speak === 'function' && typeof SpeechSynthesisUtterance === 'function';
 
   const releaseCapture = useCallback(() => {
     const previous = capture.current;
     capture.current = null;
-    if (previous) clearCapture(previous);
+    if (!previous) return;
+    clearTimeout(previous.timer);
+    const { recognition } = previous;
+    recognition.onaudiostart = recognition.onaudioend = recognition.onresult = recognition.onerror = recognition.onend = null;
+    try { recognition.abort(); } catch { return; }
   }, []);
 
-  const releaseUtterance = useCallback(() => {
-    const previous = currentUtterance.current;
-    currentUtterance.current = null;
-    if (previous) window.speechSynthesis.cancel();
+  const releasePlayback = useCallback(() => {
+    const previous = playback.current;
+    playback.current = null;
+    if (!previous) return;
+    clearTimeout(previous.timer);
+    previous.utterance.onstart = previous.utterance.onend = previous.utterance.onerror = null;
+    try { window.speechSynthesis.cancel(); } catch { return; }
   }, []);
 
   const stopSpeaking = useCallback(() => {
-    releaseUtterance();
-    setSpeaking(false);
-  }, [releaseUtterance]);
+    releasePlayback();
+    setPlaybackState({ phase: 'idle', status: '' });
+  }, [releasePlayback]);
 
   const stop = useCallback(() => {
     releaseCapture();
     stopSpeaking();
-    setListening(false);
-    setNotice('');
+    setCaptureState({ phase: 'idle', status: '' });
   }, [releaseCapture, stopSpeaking]);
 
-  useEffect(() => () => {
-    releaseCapture();
-    releaseUtterance();
-  }, [releaseCapture, releaseUtterance]);
+  useEffect(() => {
+    window.addEventListener('pagehide', stop);
+    return () => {
+      window.removeEventListener('pagehide', stop);
+      releaseCapture();
+      releasePlayback();
+    };
+  }, [releaseCapture, releasePlayback, stop]);
 
   function listen(onDraft: (text: string) => void) {
     const Recognition = recognitionConstructor();
-    if (!Recognition || capture.current) return;
+    if (!canListen || !Recognition || capture.current) return;
     stopSpeaking();
-    setNotice('');
     try {
       const recognition = new Recognition();
       recognition.lang = englishIndia;
       recognition.continuous = false;
       recognition.interimResults = false;
-      const finish = (status: string) => {
-        if (capture.current?.recognition !== recognition) return false;
+      const attempt: Capture = { recognition };
+      let phase: ActiveCapture = 'requesting';
+      const finish = (state: CaptureState) => {
+        if (capture.current !== attempt) return false;
         releaseCapture();
-        setListening(false);
-        setNotice(status);
+        setCaptureState(state);
         return true;
       };
+      const transition = (next: ActiveCapture) => {
+        if (capture.current !== attempt) return;
+        clearTimeout(attempt.timer);
+        phase = next;
+        const { status, timeout, failure } = captureSteps[next];
+        setCaptureState({ phase: next, status });
+        attempt.timer = setTimeout(() => finish({ phase: 'error', status: failure }), timeout);
+      };
+      recognition.onaudiostart = () => { if (phase === 'requesting') transition('listening'); };
+      recognition.onaudioend = () => { if (phase !== 'processing') transition('processing'); };
       recognition.onresult = ({ results, resultIndex }) => {
-        const result = results[resultIndex ?? 0];
-        if (result?.isFinal === false) return;
-        const text = result?.[0]?.transcript.trim();
-        if (text && finish('Speech added to your message. Review it, then press Send.')) onDraft(text);
+        const text = Array.from(results).slice(resultIndex ?? 0)
+          .filter((result) => result.isFinal).map((result) => result[0]?.transcript.trim()).filter(Boolean).join(' ');
+        if (text && finish({ phase: 'idle', status: 'Speech added to your message. Review it, then press Send.' })) onDraft(text);
       };
       recognition.onerror = ({ error }) => { finish(recognitionError(error)); };
-      recognition.onend = () => { finish(recognitionError('no-speech')); };
-      capture.current = { recognition, timer: setTimeout(() => finish(recognitionError('no-speech')), 15_000) };
-      setListening(true);
+      recognition.onend = () => {
+        finish(phase === 'requesting' ? { phase: 'error', status: 'The browser ended recognition before reporting microphone audio. Check the input or use text.' } : recognitionError('no-speech'));
+      };
+      capture.current = attempt;
+      transition('requesting');
       recognition.start();
-    } catch {
+    } catch (error) {
       releaseCapture();
-      setListening(false);
-      setNotice('The microphone couldn’t start. Check browser permissions or use text.');
+      setCaptureState(recognitionError(error instanceof Error ? error.name : ''));
     }
   }
 
@@ -134,27 +163,40 @@ export function useBrowserSpeech() {
         voices.find(({ lang }) => /^en(?:[-_]|$)/i.test(lang));
       utterance.lang = voice?.lang ?? englishIndia;
       if (voice) utterance.voice = voice;
-      const finish = (failed = false) => {
-        if (currentUtterance.current !== utterance) return;
-        currentUtterance.current = null;
-        setSpeaking(false);
-        if (failed) setNotice('The browser couldn’t read that reply aloud. The reply is available in text.');
+      const attempt: Playback = { utterance };
+      const finish = (failed = false, cancel = false) => {
+        if (playback.current !== attempt) return;
+        if (cancel) releasePlayback();
+        else {
+          clearTimeout(attempt.timer);
+          playback.current = null;
+        }
+        setPlaybackState(failed ? { phase: 'error', status: playbackError } : { phase: 'idle', status: '' });
+      };
+      utterance.onstart = () => {
+        if (playback.current !== attempt) return;
+        clearTimeout(attempt.timer);
+        attempt.timer = setTimeout(() => finish(true, true), 90_000);
+        setPlaybackState({ phase: 'responding', status: 'Reading the receptionist’s reply.' });
       };
       utterance.onend = () => finish();
       utterance.onerror = () => finish(true);
-      currentUtterance.current = utterance;
-      setSpeaking(true);
+      playback.current = attempt;
+      setPlaybackState({ phase: 'starting', status: 'Waiting for reply audio to start.' });
+      attempt.timer = setTimeout(() => finish(true, true), 8_000);
       synthesis.speak(utterance);
     } catch {
-      releaseUtterance();
-      setSpeaking(false);
-      setNotice('The browser couldn’t read that reply aloud. The reply is available in text.');
+      releasePlayback();
+      setPlaybackState({ phase: 'error', status: playbackError });
     }
-  }, [canSpeak, releaseUtterance, stopSpeaking]);
+  }, [canSpeak, releasePlayback, stopSpeaking]);
 
-  const status = listening ? 'Listening for one message. Use Stop audio to interrupt.'
-    : notice || (speaking ? 'Reading the receptionist’s reply.' : !canListen ? 'Microphone recognition is unavailable. Use the text fallback or guide.'
-      : !canSpeak ? 'Reply audio is unavailable; all replies are shown in text.' : 'Press the microphone once per message, or type below.');
+  const capturing = captureState.phase === 'requesting' || captureState.phase === 'listening' || captureState.phase === 'processing';
+  const playing = playbackState.phase === 'starting' || playbackState.phase === 'responding';
+  const unavailable = !window.isSecureContext ? 'Open medicall over HTTPS or localhost to use the microphone. Text fallback still works.'
+    : !canListen ? 'This browser doesn’t support microphone recognition. Use the text fallback or guide.' : '';
+  const status = playbackState.status || captureState.status || unavailable || (!canSpeak
+    ? 'Reply audio is unavailable; all replies are shown in text.' : 'Press the microphone once per message, or type below.');
 
-  return { canListen, canSpeak, listening, speaking, status, listen, speak, stop, stopSpeaking };
+  return { canListen, canSpeak, capturing, playing, capturePhase: captureState.phase, status, listen, speak, stop, stopSpeaking };
 }

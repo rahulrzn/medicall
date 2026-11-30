@@ -1,0 +1,49 @@
+name: Medicall CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - name: Test in Chromium
+        env:
+          NODE_ENV: production
+          DB_PATH: ':memory:'
+          MEDICALL_STAFF_TEST_OPENSSL: openssl
+        run: |
+          node server/index.mjs &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 http://127.0.0.1:8080/api/health
+          npm run test:e2e
+      - run: docker build --tag medicall-ci .
+      - name: Check the production image with Render settings
+        env:
+          DEMO_ORIGIN: https://medicall-smoke.example
+        run: |
+          docker run --rm --detach --name medicall-render-ci --publish 127.0.0.1:10000:10000 \
+            --env HOST=0.0.0.0 --env PORT=10000 --env DB_PATH=:memory: --env MEDICALL_AI_MODE=off \
+            --env RENDER=true --env "RENDER_EXTERNAL_URL=$DEMO_ORIGIN" medicall-ci
+          trap 'docker stop medicall-render-ci >/dev/null 2>&1 || true' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 http://127.0.0.1:10000/api/health
+          node scripts/smoke-render.mjs http://127.0.0.1:10000 "$DEMO_ORIGIN"

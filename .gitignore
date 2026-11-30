@@ -14,3 +14,4 @@ data/
 playwright-report/
 test-results/
 npm-debug.log*
+/debug.log

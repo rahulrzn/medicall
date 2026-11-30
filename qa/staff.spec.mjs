@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { demoName, demoPhone, findSlot, openSection, overview, recordFor } from './demo.mjs';
+import { demoName, demoPhone, findSlot, openSection, overview, readyVoice, recordFor, sendVoice } from './demo.mjs';
 
 async function chooseSlot(panel, { date, time }) {
   await panel.getByLabel('Date', { exact: true }).fill(date);
@@ -75,4 +75,20 @@ test('staff can book, reschedule, and cancel a visit while availability follows 
   expect((await overview(page)).appointments.filter((item) => item.patientName === patientName)).toEqual([
     expect.objectContaining({ id: created.id, date: moved.date, time: moved.time, status: 'cancelled' }),
   ]);
+});
+
+test('returning to an open staff tab refreshes callbacks saved in another tab', async ({ page, context }) => {
+  await page.goto('/#callbacks');
+  await expect(page.getByRole('heading', { name: 'Follow-up queue' })).toBeVisible();
+  const caller = demoName('Refresh');
+  const voiceTab = await context.newPage();
+  await voiceTab.goto('/#demo');
+  await readyVoice(voiceTab);
+  await sendVoice(voiceTab, 'Request a callback', /what fictional name/i);
+  await sendVoice(voiceTab, caller, /what demo phone number/i);
+  await sendVoice(voiceTab, demoPhone, /review your demo callback/i);
+  await sendVoice(voiceTab, 'Confirm callback', /demo callback request saved/i);
+
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(recordFor(page, caller)).toBeVisible();
 });

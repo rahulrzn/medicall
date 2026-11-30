@@ -30,6 +30,7 @@
     .card-label { color: #426557; font-size: 14px; font-weight: 760; margin-bottom: 15px; }
     .dark .card-label { color: #cbe1b9; }
     .note { border-left: 4px solid #719655; margin-top: 25px; padding-left: 15px; font-size: 18px; }
+    .note a { color: inherit; text-underline-offset: .16em; }
     .cover-copy { position: relative; z-index: 1; margin-top: 70px; }
     .cover .lede { max-width: 580px; }
     .cover-art { position: absolute; width: 540px; height: 438px; right: 16px; top: 126px; }
@@ -104,11 +105,11 @@
   <section class="slide" aria-label="Technology">
     <h2>A small stack with a clear booking guarantee.</h2>
     <div class="grid">
-      <article class="card"><p class="card-label">Interface</p><h3>React + TypeScript</h3><p>Vite builds the staff workspace. Browser speech APIs are optional; typed and guided input always remain available.</p></article>
+      <article class="card"><p class="card-label">Interface · React + TypeScript</p><h3>Web Speech APIs</h3><p>Optional Indian English recognition needs mic permission and may use the browser vendor’s network service. Read-aloud uses available browser or device voices.</p></article>
       <article class="card"><p class="card-label">System of record</p><h3>Node.js + SQLite</h3><p>The REST API validates schedule rules and protects isolated demo workspaces. SQLite rejects conflicting bookings.</p></article>
-      <article class="card"><p class="card-label">Deployment</p><h3>Docker Compose</h3><p>One container, a persistent volume, and fictional seed data. Basic demo requires no API keys.</p></article>
+      <article class="card"><p class="card-label">Deployment</p><h3>Docker Compose</h3><p>One container with a persistent demo volume. The optional AI preview needs either a hosted Ollama model or an OpenAI API key with usage charges.</p></article>
     </div>
-    <p class="note muted">A future phone integration needs an approved provider account, number provisioning, tested language quality and a working staff escalation path.</p>
+    <p class="note muted">The default is key-free English text and guided prompts. Use them if speech or AI is unavailable, or leave AI off to avoid model costs. There is no automatic paid fallback.</p>
     <footer class="foot"><span>medicall · MVP architecture</span><span>06 / 08</span></footer>
   </section>
 
@@ -116,9 +117,9 @@
     <h2>Earn a pilot before pricing the product.</h2>
     <div class="grid two">
       <article class="card"><p class="card-label">Model to test</p><h3>Per-clinic subscription</h3><p>Test a basic monthly plan with a usage allowance. Decide whether to pass through voice costs only after measuring minutes and support effort.</p></article>
-      <article class="card"><p class="card-label">Proposed rollout</p><h3>Interview → shadow → pilot</h3><p>Interview dental clinic owners in Tamil Nadu, review how calls are handled, then trial a small, consented after-hours workflow.</p></article>
+      <article class="card"><p class="card-label">Proposed rollout</p><h3>Interview → shadow → pilot</h3><p>Contact independent dental clinics in Tamil Nadu directly, observe how they handle calls, and trial a consented after-hours workflow. If it helps, ask pilot owners for referrals.</p></article>
     </div>
-    <p class="note muted">No clinic partners, prices, committed revenue, or traction are claimed.</p>
+    <p class="note muted"><strong>Audience context:</strong> The <a href="https://dciindia.gov.in/DentistRegistered.aspx">National Dental Commission register</a> lists 36,824 Part A dentist registrations for Tamil Nadu (checked 30 November 2026). This is a count of registrations, not clinics or potential customers.</p>
     <footer class="foot"><span>medicall · Proposed rollout</span><span>07 / 08</span></footer>
   </section>
 
@@ -128,7 +129,7 @@
       <article class="card light"><p class="card-label">Demonstrated</p><h3>Single-clinic admin workflow</h3><p>Clinic FAQs, IST availability, bookings, staff callbacks, and call outcomes using fictional data.</p></article>
       <article class="card"><p class="card-label">Not validated</p><h3>Telephony and Tamil</h3><p>No live number or transfer. English browser speech varies by device; Tamil is not yet validated. No real patients or clinical deployment.</p></article>
     </div>
-    <p class="note muted">Next: measure booking completion, handoff time, and intent recovery in scripted Tamil and Indian English calls before a supervised pilot.</p>
+    <p class="note muted">Next: measure booking completion, handoff time, and intent recovery in scripted Tamil and Indian English calls. A supervised phone pilot also needs an approved provider, a provisioned number, and a tested staff escalation path.</p>
     <footer class="foot"><span>medicall · The bridge between patient and doctor</span><span>08 / 08</span></footer>
   </section>
 </body>

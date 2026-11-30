@@ -1,22 +1,21 @@
-import {
-  AudioLines, CalendarDays, ChevronRight, Clock3, Headphones, MessageCircle, Mic, PhoneIncoming, RotateCcw,
-  Send, Shield, Square, TriangleAlert, Volume2,
-} from 'lucide-react';
+import { ArrowRight, Mic, Square, Volume2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
+import { createBookingManagementApi } from './bookingManagementApi';
 import { createVoiceConversation, DEMO_ALIAS, DEMO_PHONE } from './conversation';
 import type { VoiceSnapshot } from './conversation';
+import { ManageBooking } from './ManageBooking';
 import { useBrowserSpeech } from './useBrowserSpeech';
 import { createVoiceApi } from './voiceApi';
 import { displayDay, istDay } from './voiceInputs';
 import './voice-demo.css';
 
 const starterActions = [
-  { label: 'Ask about clinic hours', value: 'What are the clinic hours?', icon: Clock3 },
-  { label: 'Check availability', value: 'Check availability', icon: CalendarDays },
-  { label: 'Book a demo appointment', value: 'Book an appointment', icon: CalendarDays },
-  { label: 'Request staff callback', value: 'Talk to staff', icon: PhoneIncoming },
-  { label: 'Try an emergency example', value: 'Demo example: I have chest pain.', icon: TriangleAlert },
+  { label: 'Ask about clinic hours', value: 'What are the clinic hours?' },
+  { label: 'Check availability', value: 'Check availability' },
+  { label: 'Book a demo appointment', value: 'Book an appointment' },
+  { label: 'Request staff callback', value: 'Talk to staff' },
+  { label: 'Try an emergency example', value: 'Demo example: I have chest pain.' },
 ];
 
 const faqActions = [
@@ -54,6 +53,9 @@ function guideStep({ flow, overview }: VoiceSnapshot) {
       return { title: 'Use a demo phone number', hint: 'Only 0000000000–0000000099 are accepted.', choices: [{ label: DEMO_PHONE, value: DEMO_PHONE }] };
     case 'confirm': {
       const label = `Confirm ${flow.details.kind}`;
+      if (flow.attemptDuration !== undefined) {
+        return { title: 'Check the save', hint: 'Check the demo dashboard, or confirm again to retry the same request.', choices: [{ label, value: label }] };
+      }
       return { title: 'Review and confirm', hint: 'Check the details in the conversation before you save.', choices: [{ label, value: label }] };
     }
     default:
@@ -88,8 +90,12 @@ function DemoGuide({ snapshot, send: sendMessage, reset: resetConversation }: {
         </div>
       ) : snapshot.pending ? (
         <div className="medical-voice__guide-step">
-          <p role="status">{snapshot.pending === 'availability' ? 'Checking the demo schedule…' : 'Waiting for the demo server to confirm the save…'}</p>
+          <p role="status">{snapshot.pending === 'availability' ? 'Checking the demo schedule…'
+            : snapshot.pending === 'review' ? 'Preparing the details for review…'
+            : snapshot.pending === 'assistant' ? 'Checking your question…' : 'Waiting for the demo server to confirm the save…'}</p>
           {snapshot.pending === 'availability' && <button type="button" className="medical-voice__link" onClick={() => send('Cancel')}>Cancel lookup</button>}
+          {snapshot.pending === 'review' && <button type="button" className="medical-voice__link" onClick={() => send('Cancel')}>Cancel request</button>}
+          {snapshot.pending === 'assistant' && <button type="button" className="medical-voice__link" onClick={() => send('Cancel')}>Stop waiting</button>}
         </div>
       ) : step ? (
         <div className="medical-voice__guide-step">
@@ -102,17 +108,19 @@ function DemoGuide({ snapshot, send: sendMessage, reset: resetConversation }: {
           </div>
           <div className="medical-voice__step-links">
             {snapshot.flow.step === 'slot' && <button type="button" className="medical-voice__link" onClick={() => send('Change date')}>Change date</button>}
-            <button type="button" className="medical-voice__link" onClick={() => send('Cancel')}>Cancel request</button>
+            <button type="button" className="medical-voice__link" onClick={() => send('Cancel')}>
+              {snapshot.flow.step === 'confirm' && snapshot.flow.attemptDuration !== undefined ? 'Stop retrying' : 'Cancel request'}
+            </button>
           </div>
         </div>
       ) : (
         <>
           <p>Pick an example to send it, then follow the next prompt. No microphone needed.</p>
           <ul className="medical-voice__starter-list">
-            {starterActions.map(({ label, value, icon: Icon }) => (
+            {starterActions.map(({ label, value }) => (
               <li key={value}>
                 <button type="button" onClick={() => send(value)}>
-                  <Icon size={17} aria-hidden="true" /><span>{label}</span><ChevronRight size={15} aria-hidden="true" />
+                  <span>{label}</span><ArrowRight size={15} aria-hidden="true" />
                 </button>
               </li>
             ))}
@@ -133,22 +141,34 @@ function DemoGuide({ snapshot, send: sendMessage, reset: resetConversation }: {
 }
 
 export function VoiceDemo() {
-  const [conversation] = useState(() => createVoiceConversation(createVoiceApi()));
+  const [services] = useState(() => {
+    const api = createVoiceApi();
+    return { conversation: createVoiceConversation(api), management: createBookingManagementApi(api.availability) };
+  });
+  const { conversation } = services;
   const snapshot = useSyncExternalStore(conversation.subscribe, conversation.getSnapshot, conversation.getSnapshot);
   const [draft, setDraft] = useState('');
   const [readAloud, setReadAloud] = useState(false);
+  const [managingBooking, setManagingBooking] = useState(false);
   const speech = useBrowserSpeech();
   const { speak } = speech;
   const titleId = useId();
   const inputId = useId();
   const speechId = useId();
   const input = useRef<HTMLInputElement>(null);
+  const manageButton = useRef<HTMLButtonElement>(null);
+  const wasManaging = useRef(false);
   const transcript = useRef<HTMLDivElement>(null);
   const safetyMessage = useRef<HTMLDivElement>(null);
   const spokenId = useRef(-1);
   const stopped = snapshot.flow.step === 'safety';
   const saving = snapshot.pending === 'booking' || snapshot.pending === 'callback';
   const latest = snapshot.messages[snapshot.messages.length - 1];
+  const aiPreview = snapshot.overview?.aiPreview;
+  const localPreview = aiPreview?.egress === 'loopback_fictional_prompts';
+  const promptDisclosure = localPreview ? 'Fictional prompts may be sent to local Ollama on the server.'
+    : `Only approved fictional examples may be sent to ${aiPreview?.provider === 'openai' ? 'OpenAI' : 'remote Ollama'}.`;
+  const previewDisclosure = aiPreview ? `${promptDisclosure} The provider may also receive fictional clinic information and tool results.` : '';
 
   useEffect(() => {
     void conversation.load();
@@ -161,10 +181,15 @@ export function VoiceDemo() {
   }, [snapshot.messages, stopped]);
 
   useEffect(() => {
+    if (wasManaging.current && !managingBooking) manageButton.current?.focus();
+    wasManaging.current = managingBooking;
+  }, [managingBooking]);
+
+  useEffect(() => {
     if (!readAloud || latest.speaker !== 'receptionist' || spokenId.current === latest.id) return;
     spokenId.current = latest.id;
-    speak(latest.text);
-  }, [latest, readAloud, speak]);
+    if (!managingBooking) speak(latest.text);
+  }, [latest, managingBooking, readAloud, speak]);
 
   function send(message: string) {
     if (!message.trim() || stopped) return;
@@ -202,38 +227,31 @@ export function VoiceDemo() {
 
   function startMicrophone() {
     speech.listen((text) => {
-      setDraft(text.slice(0, 500));
+      setDraft((current) => [current.trimEnd(), text].filter(Boolean).join(' ').slice(0, 500));
       input.current?.focus();
     });
   }
+
+  const microphoneLabel = speech.capturePhase === 'requesting' ? 'Requesting microphone'
+    : speech.capturePhase === 'listening' ? 'Listening'
+      : speech.capturePhase === 'processing' ? 'Processing speech' : 'Start microphone';
 
   return (
     <section className="medical-voice" aria-labelledby={titleId}>
       <header className="medical-voice__intro">
         <div>
           <h2 id={titleId}>Talk to the receptionist</h2>
-          <p>A simulated call with the automated front desk. Replies follow preset rules, not an external AI service.</p>
+          <p>Use your microphone, type a message, or pick a prompt. Use fictional details only.</p>
         </div>
-        <span className="medical-voice__tag"><AudioLines size={16} aria-hidden="true" /> Browser simulation</span>
+        <span className="eyebrow">Browser simulation</span>
       </header>
-
-      <div className="medical-voice__privacy">
-        <Shield size={19} aria-hidden="true" />
-        <div>
-          <p><strong>Synthetic data only.</strong> Don’t share real names, phone numbers or health details. The medicall server receives no recordings or conversation transcript, only demo records and outcome metadata.</p>
-          <p>Your browser vendor may process microphone audio. Speech uses English (India) when supported. Tamil speech and conversation are unvalidated; use the English text fallback or guide.</p>
-        </div>
-      </div>
 
       <div className="medical-voice__layout">
         <div className="medical-voice__conversation">
           <div className="medical-voice__bar">
-            <div className="medical-voice__bar-title">
-              <span className="medical-voice__mark"><Headphones size={21} aria-hidden="true" /></span>
-              <div><h3>Demo conversation</h3><p>{snapshot.overview?.clinic.name ?? 'Automated receptionist'} · IST</p></div>
-            </div>
+            <div><h3>Demo conversation</h3><p>{snapshot.overview?.clinic.name ?? 'Automated receptionist'} · IST</p></div>
             <button type="button" className="medical-voice__reset" onClick={reset} disabled={saving}>
-              <RotateCcw size={15} aria-hidden="true" /> Start over
+              Start over
             </button>
           </div>
 
@@ -248,20 +266,33 @@ export function VoiceDemo() {
             {snapshot.messages.map(({ id, speaker, text, safety }) => (
               <div key={id} className="medical-voice__turn" data-speaker={speaker} data-safety={safety || undefined}>
                 <span className="medical-voice__speaker">{speaker === 'visitor' ? 'You' : 'Receptionist'}</span>
-                {safety ? <div className="medical-voice__bubble" tabIndex={-1} ref={safetyMessage}>{text}</div> : <p className="medical-voice__bubble">{text}</p>}
+                {safety ? <div className="medical-voice__message" tabIndex={-1} ref={safetyMessage}>{text}</div> : <p className="medical-voice__message">{text}</p>}
               </div>
             ))}
           </div>
 
+          {snapshot.bookingCode && <div className="medical-voice__booking-code">
+            <p role="status">Demo booking code ready. <span>Keep it private to manage this booking in the same browser.</span></p>
+            <code aria-label="Demo booking code">{snapshot.bookingCode}</code>
+          </div>}
+
           <div className="medical-voice__controls">
+            {aiPreview && (
+              <label className="medical-voice__ai-option">
+                <input type="checkbox" checked={snapshot.aiEnabled} disabled={stopped}
+                  onChange={(event) => conversation.setAiEnabled(event.target.checked)} />
+                <span>{localPreview ? 'Try AI with fictional prompts.' : 'Try AI on the example prompts.'} {previewDisclosure}</span>
+              </label>
+            )}
+            <p className="medical-voice__audio-note">Your browser vendor may process microphone audio.</p>
             <div className="medical-voice__audio" role="group" aria-label="Voice controls">
-              <button type="button" onClick={startMicrophone} disabled={!speech.canListen || speech.listening || stopped}>
-                <Mic size={17} aria-hidden="true" /> {speech.listening ? 'Listening' : 'Start microphone'}
+              <button type="button" onClick={startMicrophone} disabled={!speech.canListen || speech.capturing || stopped}>
+                <Mic size={17} aria-hidden="true" /> {microphoneLabel}
               </button>
-              <button type="button" aria-pressed={readAloud} onClick={toggleReplyAudio} disabled={!speech.canSpeak}>
+              <button type="button" aria-pressed={readAloud} onClick={toggleReplyAudio} disabled={!speech.canSpeak || speech.capturing}>
                 <Volume2 size={17} aria-hidden="true" /> Read replies aloud
               </button>
-              <button type="button" onClick={speech.stop} disabled={!speech.listening && !speech.speaking}>
+              <button type="button" onClick={speech.stop} disabled={!speech.capturing && !speech.playing}>
                 <Square size={14} aria-hidden="true" /> Stop audio
               </button>
             </div>
@@ -271,15 +302,33 @@ export function VoiceDemo() {
               <div className="medical-voice__compose">
                 <input id={inputId} ref={input} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={500}
                   placeholder="Type a message…" autoComplete="off" disabled={stopped} aria-describedby={speechId} />
-                <button type="submit" disabled={stopped || !draft.trim()}><Send size={17} aria-hidden="true" /> Send</button>
+                <button className="btn btn-primary" type="submit" disabled={stopped || !draft.trim()}>Send <ArrowRight size={15} aria-hidden="true" /></button>
               </div>
             </form>
           </div>
         </div>
 
-        <DemoGuide snapshot={snapshot} send={send} reset={reset} />
+        <div className="medical-voice__guide-column">
+          <DemoGuide snapshot={snapshot} send={send} reset={reset} />
+          <button ref={manageButton} className="btn btn-secondary" type="button" disabled={saving || stopped || snapshot.directory !== 'ready'} onClick={() => {
+            speech.stop();
+            setManagingBooking(true);
+          }}>Manage demo booking</button>
+        </div>
       </div>
-      <p className="medical-voice__limits"><MessageCircle size={16} aria-hidden="true" /> For an emergency, contact your local emergency services. Don’t wait for this demo.</p>
+      {managingBooking && <ManageBooking initialCode={snapshot.bookingCode ?? undefined} api={services.management}
+        doctorName={(id) => snapshot.overview?.doctors.find((doctor) => doctor.id === id)?.name ?? ''} onClose={() => setManagingBooking(false)} />}
+      <div className="medical-voice__privacy">
+        <div>
+          <h3>Privacy</h3>
+          <p><strong>Synthetic data only.</strong> Don’t share real names, phone numbers or health details. Guided mode sends demo records and outcome metadata, not recordings or conversation text.{aiPreview && ` In the optional AI preview, only messages you submit at the start of a request go to the app server. ${previewDisclosure}`}</p>
+        </div>
+        <div>
+          <h3>Speech and safety</h3>
+          <p>Guided replies work without AI. Speech uses English (India) when supported; Tamil is unvalidated. Use the English text fallback or guide.</p>
+          <p>For an emergency, contact your local emergency services. Don’t wait for this demo.</p>
+        </div>
+      </div>
     </section>
   );
 }
