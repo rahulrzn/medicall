@@ -1,0 +1,2103 @@
+medicall
++---.cache
+|   +---ollama-models
+|   |   +---blobs
+|   |   +---manifests
+|   |   \---manifests-v2
+|   +---ollama-qa
+|   |   \---models
+|   |       +---blobs
+|   |       +---manifests
+|   |       |   \---registry.ollama.ai
+|   |       |       \---library
+|   |       |           \---qwen3
+|   |       +---manifests-v2
+|   |       |   \---ollama.com
+|   |       |       \---library
+|   |       |           \---qwen3
+|   |       \---metadata
+|   +---render-readiness-tools
+|   |   +---_yaml
+|   |   +---attr
+|   |   +---attrs
+|   |   +---attrs-26.1.0.dist-info
+|   |   |   \---licenses
+|   |   +---bin
+|   |   +---docs
+|   |   +---jsonschema
+|   |   |   +---benchmarks
+|   |   |   |   \---issue232
+|   |   |   \---tests
+|   |   |       \---typing
+|   |   +---jsonschema_specifications
+|   |   |   +---schemas
+|   |   |   |   +---draft201909
+|   |   |   |   |   \---vocabularies
+|   |   |   |   +---draft202012
+|   |   |   |   |   \---vocabularies
+|   |   |   |   +---draft3
+|   |   |   |   +---draft4
+|   |   |   |   +---draft6
+|   |   |   |   \---draft7
+|   |   |   \---tests
+|   |   +---jsonschema_specifications-2025.9.1.dist-info
+|   |   |   \---licenses
+|   |   +---jsonschema-4.26.0.dist-info
+|   |   |   \---licenses
+|   |   +---man
+|   |   +---pyyaml-6.0.4.dist-info
+|   |   |   \---licenses
+|   |   +---referencing
+|   |   |   \---tests
+|   |   +---referencing-0.37.0.dist-info
+|   |   |   \---licenses
+|   |   +---rpds
+|   |   +---rpds_py-2026.9.1.dist-info
+|   |   |   +---licenses
+|   |   |   \---sboms
+|   |   \---yaml
+|   \---ui-review
+|       +---baseline
+|       +---before-reference
+|       +---daybook-operations
+|       \---desk-schedule
++---.git
+|   +---hooks
+|   +---info
+|   +---logs
+|   |   \---refs
+|   |       \---heads
+|   +---objects
+|   |   +---02
+|   |   +---1c
+|   |   +---1d
+|   |   +---20
+|   |   +---21
+|   |   +---24
+|   |   +---28
+|   |   +---33
+|   |   +---37
+|   |   +---38
+|   |   +---3b
+|   |   +---3d
+|   |   +---4f
+|   |   +---53
+|   |   +---57
+|   |   +---59
+|   |   +---5a
+|   |   +---61
+|   |   +---66
+|   |   +---67
+|   |   +---70
+|   |   +---75
+|   |   +---76
+|   |   +---79
+|   |   +---80
+|   |   +---82
+|   |   +---83
+|   |   +---8b
+|   |   +---90
+|   |   +---93
+|   |   +---95
+|   |   +---9e
+|   |   +---a6
+|   |   +---ae
+|   |   +---b8
+|   |   +---ba
+|   |   +---be
+|   |   +---bf
+|   |   +---c4
+|   |   +---cf
+|   |   +---d1
+|   |   +---d4
+|   |   +---e3
+|   |   +---e4
+|   |   +---e8
+|   |   +---ea
+|   |   +---ec
+|   |   +---ee
+|   |   +---f5
+|   |   +---f6
+|   |   +---f9
+|   |   +---fb
+|   |   +---fe
+|   |   +---info
+|   |   \---pack
+|   \---refs
+|       +---heads
+|       \---tags
++---.github
+|   \---workflows
++---.impeccable
++---dist
+|   \---assets
++---docs
+|   +---ai
+|   +---deployment
+|   +---design
+|   +---engineering
+|   +---screenshots
+|   \---security
++---frontend
+|   \---src
+|       \---voice
++---node_modules
+|   +---.bin
+|   +---.vite
+|   |   \---deps
+|   +---.vite-temp
+|   +---@oxc-project
+|   |   \---types
+|   +---@playwright
+|   |   \---test
+|   +---@rolldown
+|   |   +---binding-win32-x64-msvc
+|   |   \---pluginutils
+|   |       \---dist
+|   |           \---filter
+|   +---@types
+|   |   +---node
+|   |   |   +---assert
+|   |   |   +---compatibility
+|   |   |   +---dns
+|   |   |   +---fs
+|   |   |   +---readline
+|   |   |   +---stream
+|   |   |   +---timers
+|   |   |   +---ts5.6
+|   |   |   |   \---compatibility
+|   |   |   +---ts5.7
+|   |   |   |   \---compatibility
+|   |   |   \---web-globals
+|   |   +---react
+|   |   |   \---ts5.0
+|   |   \---react-dom
+|   |       \---test-utils
+|   +---@typescript
+|   |   \---typescript-win32-x64
+|   |       \---lib
+|   +---csstype
+|   +---detect-libc
+|   |   \---lib
+|   +---fdir
+|   |   \---dist
+|   +---lightningcss
+|   |   \---node
+|   +---lightningcss-win32-x64-msvc
+|   +---lucide-react
+|   |   \---dist
+|   |       +---cjs
+|   |       \---esm
+|   |           +---icons
+|   |           \---shared
+|   |               \---src
+|   |                   +---build
+|   |                   \---utils
+|   +---nanoid
+|   |   +---async
+|   |   +---bin
+|   |   +---non-secure
+|   |   \---url-alphabet
+|   +---picocolors
+|   +---picomatch
+|   |   \---lib
+|   +---playwright
+|   |   +---lib
+|   |   |   +---agents
+|   |   |   +---cli
+|   |   |   +---common
+|   |   |   +---loader
+|   |   |   +---matchers
+|   |   |   +---mcp
+|   |   |   |   \---test
+|   |   |   +---runner
+|   |   |   +---transform
+|   |   |   \---worker
+|   |   \---types
+|   +---playwright-core
+|   |   +---bin
+|   |   +---lib
+|   |   |   +---entry
+|   |   |   +---server
+|   |   |   |   +---chromium
+|   |   |   |   \---electron
+|   |   |   +---tools
+|   |   |   |   +---cli-client
+|   |   |   |   +---dashboard
+|   |   |   |   +---skills
+|   |   |   |   |   +---playwright-cli
+|   |   |   |   |   |   \---references
+|   |   |   |   |   +---playwright-component-testing
+|   |   |   |   |   |   \---references
+|   |   |   |   |   \---playwright-trace
+|   |   |   |   \---utils
+|   |   |   \---vite
+|   |   |       +---dashboard
+|   |   |       |   \---assets
+|   |   |       +---htmlReport
+|   |   |       +---recorder
+|   |   |       |   \---assets
+|   |   |       \---traceViewer
+|   |   |           \---assets
+|   |   \---types
+|   +---postcss
+|   |   \---lib
+|   +---react
+|   |   \---cjs
+|   +---react-dom
+|   |   \---cjs
+|   +---rolldown
+|   |   +---bin
+|   |   \---dist
+|   |       \---shared
+|   +---scheduler
+|   |   \---cjs
+|   +---source-map-js
+|   |   \---lib
+|   +---tinyglobby
+|   |   \---dist
+|   +---typescript
+|   |   +---bin
+|   |   +---dist
+|   |   |   +---api
+|   |   |   |   +---async
+|   |   |   |   +---node
+|   |   |   |   \---sync
+|   |   |   +---ast
+|   |   |   +---enums
+|   |   |   \---internal
+|   |   +---lib
+|   |   \---vendor
+|   |       \---vscode-jsonrpc
+|   |           +---lib
+|   |           |   +---browser
+|   |           |   +---common
+|   |           |   \---node
+|   |           \---typings
+|   +---undici-types
+|   \---vite
+|       +---bin
+|       +---dist
+|       |   +---client
+|       |   \---node
+|       |       \---chunks
+|       +---misc
+|       \---types
+|           \---internal
++---qa
+|   \---test-results
+|       \---.playwright-artifacts-0
+|           \---traces
+|               +---resources
+|               \---screencast
++---scripts
++---server
+|   +---ai
+|   |   \---providers
+|   +---auth
+|   \---voice
++---services
+|   \---speech-local
+|       \---.cache
+|           +---espeak-ng
+|           |   \---eSpeak NG
+|           |       \---espeak-ng-data
+|           |           +---lang
+|           |           |   +---aav
+|           |           |   +---art
+|           |           |   +---azc
+|           |           |   +---bat
+|           |           |   +---bnt
+|           |           |   +---ccs
+|           |           |   +---cel
+|           |           |   +---cus
+|           |           |   +---dra
+|           |           |   +---esx
+|           |           |   +---gmq
+|           |           |   +---gmw
+|           |           |   +---grk
+|           |           |   +---inc
+|           |           |   +---ine
+|           |           |   +---ira
+|           |           |   +---iro
+|           |           |   +---itc
+|           |           |   +---jpx
+|           |           |   +---map
+|           |           |   +---myn
+|           |           |   +---poz
+|           |           |   +---roa
+|           |           |   +---sai
+|           |           |   +---sem
+|           |           |   +---sit
+|           |           |   +---tai
+|           |           |   +---trk
+|           |           |   +---urj
+|           |           |   +---zle
+|           |           |   +---zls
+|           |           |   \---zlw
+|           |           \---voices
+|           |               +---!v
+|           |               \---mb
+|           +---python
+|           |   +---.temp
+|           |   +---cpython-3.12.16-windows-x86_64-none
+|           |   |   +---DLLs
+|           |   |   +---include
+|           |   |   |   +---cpython
+|           |   |   |   \---internal
+|           |   |   +---Lib
+|           |   |   |   +---__phello__
+|           |   |   |   |   \---ham
+|           |   |   |   +---__pycache__
+|           |   |   |   +---asyncio
+|           |   |   |   +---collections
+|           |   |   |   |   \---__pycache__
+|           |   |   |   +---concurrent
+|           |   |   |   |   \---futures
+|           |   |   |   +---ctypes
+|           |   |   |   |   +---__pycache__
+|           |   |   |   |   \---macholib
+|           |   |   |   +---curses
+|           |   |   |   +---dbm
+|           |   |   |   +---email
+|           |   |   |   |   +---__pycache__
+|           |   |   |   |   \---mime
+|           |   |   |   +---encodings
+|           |   |   |   |   \---__pycache__
+|           |   |   |   +---ensurepip
+|           |   |   |   |   \---_bundled
+|           |   |   |   +---html
+|           |   |   |   |   \---__pycache__
+|           |   |   |   +---http
+|           |   |   |   |   \---__pycache__
+|           |   |   |   +---idlelib
+|           |   |   |   |   \---Icons
+|           |   |   |   +---importlib
+|           |   |   |   |   +---__pycache__
+|           |   |   |   |   +---metadata
+|           |   |   |   |   |   \---__pycache__
+|           |   |   |   |   \---resources
+|           |   |   |   |       \---__pycache__
+|           |   |   |   +---json
+|           |   |   |   |   \---__pycache__
+|           |   |   |   +---lib2to3
+|           |   |   |   |   +---fixes
+|           |   |   |   |   \---pgen2
+|           |   |   |   +---logging
+|           |   |   |   |   \---__pycache__
+|           |   |   |   +---msilib
+|           |   |   |   +---multiprocessing
+|           |   |   |   |   \---dummy
+|           |   |   |   +---pydoc_data
+|           |   |   |   +---re
+|           |   |   |   |   \---__pycache__
+|           |   |   |   +---site-packages
+|           |   |   |   |   +---pip
+|           |   |   |   |   |   +---__pycache__
+|           |   |   |   |   |   +---_internal
+|           |   |   |   |   |   |   +---__pycache__
+|           |   |   |   |   |   |   +---build_env
+|           |   |   |   |   |   |   |   \---__pycache__
+|           |   |   |   |   |   |   +---cli
+|           |   |   |   |   |   |   |   \---__pycache__
+|           |   |   |   |   |   |   +---commands
+|           |   |   |   |   |   |   |   \---__pycache__
+|           |   |   |   |   |   |   +---distributions
+|           |   |   |   |   |   |   |   \---__pycache__
+|           |   |   |   |   |   |   +---exceptions
+|           |   |   |   |   |   |   |   \---__pycache__
+|           |   |   |   |   |   |   +---index
+|           |   |   |   |   |   |   |   \---__pycache__
+|           |   |   |   |   |   |   +---locations
+|           |   |   |   |   |   |   |   \---__pycache__
+|           |   |   |   |   |   |   +---metadata
+|           |   |   |   |   |   |   |   +---__pycache__
+|           |   |   |   |   |   |   |   \---importlib
+|           |   |   |   |   |   |   |       \---__pycache__
+|           |   |   |   |   |   |   +---models
+|           |   |   |   |   |   |   |   \---__pycache__
+|           |   |   |   |   |   |   +---network
+|           |   |   |   |   |   |   |   \---__pycache__
+|           |   |   |   |   |   |   +---operations
+|           |   |   |   |   |   |   |   +---__pycache__
+|           |   |   |   |   |   |   |   +---build
+|           |   |   |   |   |   |   |   |   \---__pycache__
+|           |   |   |   |   |   |   |   \---install
+|           |   |   |   |   |   |   |       \---__pycache__
+|           |   |   |   |   |   |   +---req
+|           |   |   |   |   |   |   |   \---__pycache__
+|           |   |   |   |   |   |   +---resolution
+|           |   |   |   |   |   |   |   +---__pycache__
+|           |   |   |   |   |   |   |   +---legacy
+|           |   |   |   |   |   |   |   |   \---__pycache__
+|           |   |   |   |   |   |   |   \---resolvelib
+|           |   |   |   |   |   |   |       \---__pycache__
+|           |   |   |   |   |   |   +---utils
+|           |   |   |   |   |   |   |   \---__pycache__
+|           |   |   |   |   |   |   \---vcs
+|           |   |   |   |   |   |       \---__pycache__
+|           |   |   |   |   |   \---_vendor
+|           |   |   |   |   |       +---__pycache__
+|           |   |   |   |   |       +---cachecontrol
+|           |   |   |   |   |       |   +---__pycache__
+|           |   |   |   |   |       |   \---caches
+|           |   |   |   |   |       |       \---__pycache__
+|           |   |   |   |   |       +---certifi
+|           |   |   |   |   |       |   +---__pycache__
+|           |   |   |   |   |       |   \---tests
+|           |   |   |   |   |       |       \---__pycache__
+|           |   |   |   |   |       +---distlib
+|           |   |   |   |   |       |   \---__pycache__
+|           |   |   |   |   |       +---distro
+|           |   |   |   |   |       |   \---__pycache__
+|           |   |   |   |   |       +---idna
+|           |   |   |   |   |       |   \---__pycache__
+|           |   |   |   |   |       +---msgpack
+|           |   |   |   |   |       |   \---__pycache__
+|           |   |   |   |   |       +---packaging
+|           |   |   |   |   |       |   +---__pycache__
+|           |   |   |   |   |       |   \---licenses
+|           |   |   |   |   |       |       \---__pycache__
+|           |   |   |   |   |       +---pkg_resources
+|           |   |   |   |   |       |   \---__pycache__
+|           |   |   |   |   |       +---platformdirs
+|           |   |   |   |   |       |   \---__pycache__
+|           |   |   |   |   |       +---pygments
+|           |   |   |   |   |       |   +---__pycache__
+|           |   |   |   |   |       |   +---filters
+|           |   |   |   |   |       |   |   \---__pycache__
+|           |   |   |   |   |       |   +---formatters
+|           |   |   |   |   |       |   |   \---__pycache__
+|           |   |   |   |   |       |   +---lexers
+|           |   |   |   |   |       |   |   \---__pycache__
+|           |   |   |   |   |       |   \---styles
+|           |   |   |   |   |       |       \---__pycache__
+|           |   |   |   |   |       +---pyproject_hooks
+|           |   |   |   |   |       |   +---__pycache__
+|           |   |   |   |   |       |   \---_in_process
+|           |   |   |   |   |       |       \---__pycache__
+|           |   |   |   |   |       +---requests
+|           |   |   |   |   |       |   \---__pycache__
+|           |   |   |   |   |       +---resolvelib
+|           |   |   |   |   |       |   +---__pycache__
+|           |   |   |   |   |       |   \---resolvers
+|           |   |   |   |   |       |       \---__pycache__
+|           |   |   |   |   |       +---rich
+|           |   |   |   |   |       |   +---__pycache__
+|           |   |   |   |   |       |   \---_unicode_data
+|           |   |   |   |   |       |       \---__pycache__
+|           |   |   |   |   |       +---tomli
+|           |   |   |   |   |       |   \---__pycache__
+|           |   |   |   |   |       +---tomli_w
+|           |   |   |   |   |       |   \---__pycache__
+|           |   |   |   |   |       +---truststore
+|           |   |   |   |   |       |   \---__pycache__
+|           |   |   |   |   |       \---urllib3
+|           |   |   |   |   |           +---__pycache__
+|           |   |   |   |   |           +---contrib
+|           |   |   |   |   |           |   +---__pycache__
+|           |   |   |   |   |           |   \---emscripten
+|           |   |   |   |   |           |       \---__pycache__
+|           |   |   |   |   |           +---http2
+|           |   |   |   |   |           |   \---__pycache__
+|           |   |   |   |   |           \---util
+|           |   |   |   |   |               \---__pycache__
+|           |   |   |   |   \---pip-26.3.dist-info
+|           |   |   |   |       \---licenses
+|           |   |   |   |           \---src
+|           |   |   |   |               \---pip
+|           |   |   |   |                   \---_vendor
+|           |   |   |   |                       +---cachecontrol
+|           |   |   |   |                       +---certifi
+|           |   |   |   |                       +---distlib
+|           |   |   |   |                       +---distro
+|           |   |   |   |                       +---idna
+|           |   |   |   |                       +---msgpack
+|           |   |   |   |                       +---packaging
+|           |   |   |   |                       +---pkg_resources
+|           |   |   |   |                       +---platformdirs
+|           |   |   |   |                       +---pygments
+|           |   |   |   |                       +---pyproject_hooks
+|           |   |   |   |                       +---requests
+|           |   |   |   |                       +---resolvelib
+|           |   |   |   |                       +---rich
+|           |   |   |   |                       +---tomli
+|           |   |   |   |                       +---tomli_w
+|           |   |   |   |                       +---truststore
+|           |   |   |   |                       \---urllib3
+|           |   |   |   +---sqlite3
+|           |   |   |   +---tkinter
+|           |   |   |   +---tomllib
+|           |   |   |   |   \---__pycache__
+|           |   |   |   +---turtledemo
+|           |   |   |   +---unittest
+|           |   |   |   +---urllib
+|           |   |   |   |   \---__pycache__
+|           |   |   |   +---venv
+|           |   |   |   |   \---scripts
+|           |   |   |   |       +---common
+|           |   |   |   |       +---nt
+|           |   |   |   |       \---posix
+|           |   |   |   +---wsgiref
+|           |   |   |   +---xml
+|           |   |   |   |   +---__pycache__
+|           |   |   |   |   +---dom
+|           |   |   |   |   +---etree
+|           |   |   |   |   +---parsers
+|           |   |   |   |   |   \---__pycache__
+|           |   |   |   |   \---sax
+|           |   |   |   +---xmlrpc
+|           |   |   |   |   \---__pycache__
+|           |   |   |   +---zipfile
+|           |   |   |   |   +---__pycache__
+|           |   |   |   |   \---_path
+|           |   |   |   |       \---__pycache__
+|           |   |   |   \---zoneinfo
+|           |   |   +---libs
+|           |   |   +---Scripts
+|           |   |   \---tcl
+|           |   |       +---dde1.4
+|           |   |       +---nmake
+|           |   |       +---reg1.3
+|           |   |       +---tcl8
+|           |   |       |   +---8.4
+|           |   |       |   |   \---platform
+|           |   |       |   +---8.5
+|           |   |       |   \---8.6
+|           |   |       +---tcl8.6
+|           |   |       |   +---encoding
+|           |   |       |   +---http1.0
+|           |   |       |   +---msgs
+|           |   |       |   +---opt0.4
+|           |   |       |   \---tzdata
+|           |   |       |       +---Africa
+|           |   |       |       +---America
+|           |   |       |       |   +---Argentina
+|           |   |       |       |   +---Indiana
+|           |   |       |       |   +---Kentucky
+|           |   |       |       |   \---North_Dakota
+|           |   |       |       +---Antarctica
+|           |   |       |       +---Arctic
+|           |   |       |       +---Asia
+|           |   |       |       +---Atlantic
+|           |   |       |       +---Australia
+|           |   |       |       +---Brazil
+|           |   |       |       +---Canada
+|           |   |       |       +---Chile
+|           |   |       |       +---Etc
+|           |   |       |       +---Europe
+|           |   |       |       +---Indian
+|           |   |       |       +---Mexico
+|           |   |       |       +---Pacific
+|           |   |       |       +---SystemV
+|           |   |       |       \---US
+|           |   |       +---tix8.4.3
+|           |   |       |   +---bitmaps
+|           |   |       |   +---demos
+|           |   |       |   |   +---bitmaps
+|           |   |       |   |   \---samples
+|           |   |       |   \---pref
+|           |   |       \---tk8.6
+|           |   |           +---demos
+|           |   |           |   \---images
+|           |   |           +---images
+|           |   |           +---msgs
+|           |   |           \---ttk
+|           |   \---cpython-3.12-windows-x86_64-none
+|           |       +---DLLs
+|           |       +---include
+|           |       |   +---cpython
+|           |       |   \---internal
+|           |       +---Lib
+|           |       |   +---__phello__
+|           |       |   |   \---ham
+|           |       |   +---__pycache__
+|           |       |   +---asyncio
+|           |       |   +---collections
+|           |       |   |   \---__pycache__
+|           |       |   +---concurrent
+|           |       |   |   \---futures
+|           |       |   +---ctypes
+|           |       |   |   +---__pycache__
+|           |       |   |   \---macholib
+|           |       |   +---curses
+|           |       |   +---dbm
+|           |       |   +---email
+|           |       |   |   +---__pycache__
+|           |       |   |   \---mime
+|           |       |   +---encodings
+|           |       |   |   \---__pycache__
+|           |       |   +---ensurepip
+|           |       |   |   \---_bundled
+|           |       |   +---html
+|           |       |   |   \---__pycache__
+|           |       |   +---http
+|           |       |   |   \---__pycache__
+|           |       |   +---idlelib
+|           |       |   |   \---Icons
+|           |       |   +---importlib
+|           |       |   |   +---__pycache__
+|           |       |   |   +---metadata
+|           |       |   |   |   \---__pycache__
+|           |       |   |   \---resources
+|           |       |   |       \---__pycache__
+|           |       |   +---json
+|           |       |   |   \---__pycache__
+|           |       |   +---lib2to3
+|           |       |   |   +---fixes
+|           |       |   |   \---pgen2
+|           |       |   +---logging
+|           |       |   |   \---__pycache__
+|           |       |   +---msilib
+|           |       |   +---multiprocessing
+|           |       |   |   \---dummy
+|           |       |   +---pydoc_data
+|           |       |   +---re
+|           |       |   |   \---__pycache__
+|           |       |   +---site-packages
+|           |       |   |   +---pip
+|           |       |   |   |   +---__pycache__
+|           |       |   |   |   +---_internal
+|           |       |   |   |   |   +---__pycache__
+|           |       |   |   |   |   +---build_env
+|           |       |   |   |   |   |   \---__pycache__
+|           |       |   |   |   |   +---cli
+|           |       |   |   |   |   |   \---__pycache__
+|           |       |   |   |   |   +---commands
+|           |       |   |   |   |   |   \---__pycache__
+|           |       |   |   |   |   +---distributions
+|           |       |   |   |   |   |   \---__pycache__
+|           |       |   |   |   |   +---exceptions
+|           |       |   |   |   |   |   \---__pycache__
+|           |       |   |   |   |   +---index
+|           |       |   |   |   |   |   \---__pycache__
+|           |       |   |   |   |   +---locations
+|           |       |   |   |   |   |   \---__pycache__
+|           |       |   |   |   |   +---metadata
+|           |       |   |   |   |   |   +---__pycache__
+|           |       |   |   |   |   |   \---importlib
+|           |       |   |   |   |   |       \---__pycache__
+|           |       |   |   |   |   +---models
+|           |       |   |   |   |   |   \---__pycache__
+|           |       |   |   |   |   +---network
+|           |       |   |   |   |   |   \---__pycache__
+|           |       |   |   |   |   +---operations
+|           |       |   |   |   |   |   +---__pycache__
+|           |       |   |   |   |   |   +---build
+|           |       |   |   |   |   |   |   \---__pycache__
+|           |       |   |   |   |   |   \---install
+|           |       |   |   |   |   |       \---__pycache__
+|           |       |   |   |   |   +---req
+|           |       |   |   |   |   |   \---__pycache__
+|           |       |   |   |   |   +---resolution
+|           |       |   |   |   |   |   +---__pycache__
+|           |       |   |   |   |   |   +---legacy
+|           |       |   |   |   |   |   |   \---__pycache__
+|           |       |   |   |   |   |   \---resolvelib
+|           |       |   |   |   |   |       \---__pycache__
+|           |       |   |   |   |   +---utils
+|           |       |   |   |   |   |   \---__pycache__
+|           |       |   |   |   |   \---vcs
+|           |       |   |   |   |       \---__pycache__
+|           |       |   |   |   \---_vendor
+|           |       |   |   |       +---__pycache__
+|           |       |   |   |       +---cachecontrol
+|           |       |   |   |       |   +---__pycache__
+|           |       |   |   |       |   \---caches
+|           |       |   |   |       |       \---__pycache__
+|           |       |   |   |       +---certifi
+|           |       |   |   |       |   +---__pycache__
+|           |       |   |   |       |   \---tests
+|           |       |   |   |       |       \---__pycache__
+|           |       |   |   |       +---distlib
+|           |       |   |   |       |   \---__pycache__
+|           |       |   |   |       +---distro
+|           |       |   |   |       |   \---__pycache__
+|           |       |   |   |       +---idna
+|           |       |   |   |       |   \---__pycache__
+|           |       |   |   |       +---msgpack
+|           |       |   |   |       |   \---__pycache__
+|           |       |   |   |       +---packaging
+|           |       |   |   |       |   +---__pycache__
+|           |       |   |   |       |   \---licenses
+|           |       |   |   |       |       \---__pycache__
+|           |       |   |   |       +---pkg_resources
+|           |       |   |   |       |   \---__pycache__
+|           |       |   |   |       +---platformdirs
+|           |       |   |   |       |   \---__pycache__
+|           |       |   |   |       +---pygments
+|           |       |   |   |       |   +---__pycache__
+|           |       |   |   |       |   +---filters
+|           |       |   |   |       |   |   \---__pycache__
+|           |       |   |   |       |   +---formatters
+|           |       |   |   |       |   |   \---__pycache__
+|           |       |   |   |       |   +---lexers
+|           |       |   |   |       |   |   \---__pycache__
+|           |       |   |   |       |   \---styles
+|           |       |   |   |       |       \---__pycache__
+|           |       |   |   |       +---pyproject_hooks
+|           |       |   |   |       |   +---__pycache__
+|           |       |   |   |       |   \---_in_process
+|           |       |   |   |       |       \---__pycache__
+|           |       |   |   |       +---requests
+|           |       |   |   |       |   \---__pycache__
+|           |       |   |   |       +---resolvelib
+|           |       |   |   |       |   +---__pycache__
+|           |       |   |   |       |   \---resolvers
+|           |       |   |   |       |       \---__pycache__
+|           |       |   |   |       +---rich
+|           |       |   |   |       |   +---__pycache__
+|           |       |   |   |       |   \---_unicode_data
+|           |       |   |   |       |       \---__pycache__
+|           |       |   |   |       +---tomli
+|           |       |   |   |       |   \---__pycache__
+|           |       |   |   |       +---tomli_w
+|           |       |   |   |       |   \---__pycache__
+|           |       |   |   |       +---truststore
+|           |       |   |   |       |   \---__pycache__
+|           |       |   |   |       \---urllib3
+|           |       |   |   |           +---__pycache__
+|           |       |   |   |           +---contrib
+|           |       |   |   |           |   +---__pycache__
+|           |       |   |   |           |   \---emscripten
+|           |       |   |   |           |       \---__pycache__
+|           |       |   |   |           +---http2
+|           |       |   |   |           |   \---__pycache__
+|           |       |   |   |           \---util
+|           |       |   |   |               \---__pycache__
+|           |       |   |   \---pip-26.3.dist-info
+|           |       |   |       \---licenses
+|           |       |   |           \---src
+|           |       |   |               \---pip
+|           |       |   |                   \---_vendor
+|           |       |   |                       +---cachecontrol
+|           |       |   |                       +---certifi
+|           |       |   |                       +---distlib
+|           |       |   |                       +---distro
+|           |       |   |                       +---idna
+|           |       |   |                       +---msgpack
+|           |       |   |                       +---packaging
+|           |       |   |                       +---pkg_resources
+|           |       |   |                       +---platformdirs
+|           |       |   |                       +---pygments
+|           |       |   |                       +---pyproject_hooks
+|           |       |   |                       +---requests
+|           |       |   |                       +---resolvelib
+|           |       |   |                       +---rich
+|           |       |   |                       +---tomli
+|           |       |   |                       +---tomli_w
+|           |       |   |                       +---truststore
+|           |       |   |                       \---urllib3
+|           |       |   +---sqlite3
+|           |       |   +---tkinter
+|           |       |   +---tomllib
+|           |       |   |   \---__pycache__
+|           |       |   +---turtledemo
+|           |       |   +---unittest
+|           |       |   +---urllib
+|           |       |   |   \---__pycache__
+|           |       |   +---venv
+|           |       |   |   \---scripts
+|           |       |   |       +---common
+|           |       |   |       +---nt
+|           |       |   |       \---posix
+|           |       |   +---wsgiref
+|           |       |   +---xml
+|           |       |   |   +---__pycache__
+|           |       |   |   +---dom
+|           |       |   |   +---etree
+|           |       |   |   +---parsers
+|           |       |   |   |   \---__pycache__
+|           |       |   |   \---sax
+|           |       |   +---xmlrpc
+|           |       |   |   \---__pycache__
+|           |       |   +---zipfile
+|           |       |   |   +---__pycache__
+|           |       |   |   \---_path
+|           |       |   |       \---__pycache__
+|           |       |   \---zoneinfo
+|           |       +---libs
+|           |       +---Scripts
+|           |       \---tcl
+|           |           +---dde1.4
+|           |           +---nmake
+|           |           +---reg1.3
+|           |           +---tcl8
+|           |           |   +---8.4
+|           |           |   |   \---platform
+|           |           |   +---8.5
+|           |           |   \---8.6
+|           |           +---tcl8.6
+|           |           |   +---encoding
+|           |           |   +---http1.0
+|           |           |   +---msgs
+|           |           |   +---opt0.4
+|           |           |   \---tzdata
+|           |           |       +---Africa
+|           |           |       +---America
+|           |           |       |   +---Argentina
+|           |           |       |   +---Indiana
+|           |           |       |   +---Kentucky
+|           |           |       |   \---North_Dakota
+|           |           |       +---Antarctica
+|           |           |       +---Arctic
+|           |           |       +---Asia
+|           |           |       +---Atlantic
+|           |           |       +---Australia
+|           |           |       +---Brazil
+|           |           |       +---Canada
+|           |           |       +---Chile
+|           |           |       +---Etc
+|           |           |       +---Europe
+|           |           |       +---Indian
+|           |           |       +---Mexico
+|           |           |       +---Pacific
+|           |           |       +---SystemV
+|           |           |       \---US
+|           |           +---tix8.4.3
+|           |           |   +---bitmaps
+|           |           |   +---demos
+|           |           |   |   +---bitmaps
+|           |           |   |   \---samples
+|           |           |   \---pref
+|           |           \---tk8.6
+|           |               +---demos
+|           |               |   \---images
+|           |               +---images
+|           |               +---msgs
+|           |               \---ttk
+|           +---uv
+|           |   +---.tmp6i7ZTe
+|           |   |   \---ctranslate2
+|           |   +---.tmpGrxvTt
+|           |   |   +---av
+|           |   |   |   +---audio
+|           |   |   |   +---codec
+|           |   |   |   +---container
+|           |   |   |   +---filter
+|           |   |   |   +---sidedata
+|           |   |   |   +---subtitles
+|           |   |   |   \---video
+|           |   |   \---av.libs
+|           |   +---.tmpQm3aGz
+|           |   |   +---numpy
+|           |   |   |   +---_core
+|           |   |   |   |   +---include
+|           |   |   |   |   |   \---numpy
+|           |   |   |   |   |       \---random
+|           |   |   |   |   +---lib
+|           |   |   |   |   |   \---pkgconfig
+|           |   |   |   |   \---tests
+|           |   |   |   |       +---data
+|           |   |   |   |       \---examples
+|           |   |   |   |           +---cython
+|           |   |   |   |           \---limited_api
+|           |   |   |   +---_pyinstaller
+|           |   |   |   |   \---tests
+|           |   |   |   +---_typing
+|           |   |   |   +---_utils
+|           |   |   |   +---char
+|           |   |   |   +---core
+|           |   |   |   +---ctypeslib
+|           |   |   |   +---doc
+|           |   |   |   +---f2py
+|           |   |   |   |   +---_backends
+|           |   |   |   |   +---src
+|           |   |   |   |   \---tests
+|           |   |   |   |       \---src
+|           |   |   |   |           +---abstract_interface
+|           |   |   |   |           +---array_from_pyobj
+|           |   |   |   |           +---assumed_shape
+|           |   |   |   |           +---block_docstring
+|           |   |   |   |           +---callback
+|           |   |   |   |           +---cli
+|           |   |   |   |           +---common
+|           |   |   |   |           +---crackfortran
+|           |   |   |   |           +---f2cmap
+|           |   |   |   |           +---inplace
+|           |   |   |   |           +---isocintrin
+|           |   |   |   |           +---kind
+|           |   |   |   |           +---mixed
+|           |   |   |   |           +---modules
+|           |   |   |   |           |   +---gh25337
+|           |   |   |   |           |   \---gh26920
+|           |   |   |   |           +---negative_bounds
+|           |   |   |   |           +---parameter
+|           |   |   |   |           +---quoted_character
+|           |   |   |   |           +---regression
+|           |   |   |   |           +---return_character
+|           |   |   |   |           +---return_complex
+|           |   |   |   |           +---return_integer
+|           |   |   |   |           +---return_logical
+|           |   |   |   |           +---return_real
+|           |   |   |   |           +---routines
+|           |   |   |   |           +---size
+|           |   |   |   |           +---string
+|           |   |   |   |           \---value_attrspec
+|           |   |   |   +---fft
+|           |   |   |   |   \---tests
+|           |   |   |   +---lib
+|           |   |   |   |   \---tests
+|           |   |   |   |       \---data
+|           |   |   |   +---linalg
+|           |   |   |   |   \---tests
+|           |   |   |   +---ma
+|           |   |   |   |   \---tests
+|           |   |   |   +---matrixlib
+|           |   |   |   |   \---tests
+|           |   |   |   +---polynomial
+|           |   |   |   |   \---tests
+|           |   |   |   +---random
+|           |   |   |   |   +---_examples
+|           |   |   |   |   |   +---cffi
+|           |   |   |   |   |   +---cython
+|           |   |   |   |   |   \---numba
+|           |   |   |   |   +---lib
+|           |   |   |   |   \---tests
+|           |   |   |   |       \---data
+|           |   |   |   +---rec
+|           |   |   |   +---strings
+|           |   |   |   +---testing
+|           |   |   |   |   +---_private
+|           |   |   |   |   \---tests
+|           |   |   |   +---tests
+|           |   |   |   \---typing
+|           |   |   |       \---tests
+|           |   |   |           \---data
+|           |   |   |               +---fail
+|           |   |   |               +---misc
+|           |   |   |               +---pass
+|           |   |   |               \---reveal
+|           |   |   \---numpy.libs
+|           |   +---.tmpUn11zJ
+|           |   |   \---onnxruntime
+|           |   |       +---backend
+|           |   |       \---capi
+|           |   +---archive-v0
+|           |   |   +---2koEuRxiIfewXpBm
+|           |   |   |   +---sympy
+|           |   |   |   |   +---algebras
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---assumptions
+|           |   |   |   |   |   +---handlers
+|           |   |   |   |   |   +---predicates
+|           |   |   |   |   |   +---relation
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---benchmarks
+|           |   |   |   |   +---calculus
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---categories
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---codegen
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---combinatorics
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---concrete
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---core
+|           |   |   |   |   |   +---benchmarks
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---crypto
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---diffgeom
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---discrete
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---external
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---functions
+|           |   |   |   |   |   +---combinatorial
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---elementary
+|           |   |   |   |   |   |   +---benchmarks
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   \---special
+|           |   |   |   |   |       +---benchmarks
+|           |   |   |   |   |       \---tests
+|           |   |   |   |   +---geometry
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---holonomic
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---integrals
+|           |   |   |   |   |   +---benchmarks
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---interactive
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---liealgebras
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---logic
+|           |   |   |   |   |   +---algorithms
+|           |   |   |   |   |   +---tests
+|           |   |   |   |   |   \---utilities
+|           |   |   |   |   +---matrices
+|           |   |   |   |   |   +---benchmarks
+|           |   |   |   |   |   +---expressions
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---multipledispatch
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---ntheory
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---parsing
+|           |   |   |   |   |   +---autolev
+|           |   |   |   |   |   |   +---_antlr
+|           |   |   |   |   |   |   \---test-examples
+|           |   |   |   |   |   |       \---pydy-example-repo
+|           |   |   |   |   |   +---c
+|           |   |   |   |   |   +---fortran
+|           |   |   |   |   |   +---latex
+|           |   |   |   |   |   |   +---_antlr
+|           |   |   |   |   |   |   \---lark
+|           |   |   |   |   |   |       \---grammar
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---physics
+|           |   |   |   |   |   +---biomechanics
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---continuum_mechanics
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---control
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---hep
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---mechanics
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---optics
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---quantum
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---tests
+|           |   |   |   |   |   +---units
+|           |   |   |   |   |   |   +---definitions
+|           |   |   |   |   |   |   +---systems
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   \---vector
+|           |   |   |   |   |       \---tests
+|           |   |   |   |   +---plotting
+|           |   |   |   |   |   +---backends
+|           |   |   |   |   |   |   +---matplotlibbackend
+|           |   |   |   |   |   |   \---textbackend
+|           |   |   |   |   |   +---intervalmath
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---pygletplot
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---polys
+|           |   |   |   |   |   +---agca
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---benchmarks
+|           |   |   |   |   |   +---domains
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---matrices
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---numberfields
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---printing
+|           |   |   |   |   |   +---pretty
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---sandbox
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---series
+|           |   |   |   |   |   +---benchmarks
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---sets
+|           |   |   |   |   |   +---handlers
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---simplify
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---solvers
+|           |   |   |   |   |   +---benchmarks
+|           |   |   |   |   |   +---diophantine
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---ode
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---stats
+|           |   |   |   |   |   +---sampling
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---strategies
+|           |   |   |   |   |   +---branch
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---tensor
+|           |   |   |   |   |   +---array
+|           |   |   |   |   |   |   +---expressions
+|           |   |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---testing
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---unify
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---utilities
+|           |   |   |   |   |   +---_compilation
+|           |   |   |   |   |   |   \---tests
+|           |   |   |   |   |   +---mathml
+|           |   |   |   |   |   |   \---data
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   \---vector
+|           |   |   |   |       \---tests
+|           |   |   |   +---sympy-1.14.0.data
+|           |   |   |   |   \---data
+|           |   |   |   |       \---share
+|           |   |   |   |           \---man
+|           |   |   |   |               \---man1
+|           |   |   |   \---sympy-1.14.0.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---2PVPdEqkSf5zIoQB
+|           |   |   |   +---_distutils_hack
+|           |   |   |   +---setuptools
+|           |   |   |   |   +---_distutils
+|           |   |   |   |   |   +---command
+|           |   |   |   |   |   +---compat
+|           |   |   |   |   |   \---compilers
+|           |   |   |   |   |       +---C
+|           |   |   |   |   |       \---platform
+|           |   |   |   |   +---_vendor
+|           |   |   |   |   |   +---autocommand
+|           |   |   |   |   |   +---autocommand-2.2.2.dist-info
+|           |   |   |   |   |   +---backports
+|           |   |   |   |   |   |   \---tarfile
+|           |   |   |   |   |   |       \---compat
+|           |   |   |   |   |   +---backports.tarfile-1.2.0.dist-info
+|           |   |   |   |   |   +---importlib_metadata
+|           |   |   |   |   |   |   \---compat
+|           |   |   |   |   |   +---importlib_metadata-8.7.1.dist-info
+|           |   |   |   |   |   |   \---licenses
+|           |   |   |   |   |   +---jaraco
+|           |   |   |   |   |   |   +---context
+|           |   |   |   |   |   |   +---functools
+|           |   |   |   |   |   |   \---text
+|           |   |   |   |   |   +---jaraco.text-4.0.0.dist-info
+|           |   |   |   |   |   +---jaraco_context-6.1.0.dist-info
+|           |   |   |   |   |   |   \---licenses
+|           |   |   |   |   |   +---jaraco_functools-4.4.0.dist-info
+|           |   |   |   |   |   |   \---licenses
+|           |   |   |   |   |   +---more_itertools
+|           |   |   |   |   |   +---more_itertools-10.8.0.dist-info
+|           |   |   |   |   |   |   \---licenses
+|           |   |   |   |   |   +---packaging
+|           |   |   |   |   |   |   \---licenses
+|           |   |   |   |   |   +---packaging-26.3.dist-info
+|           |   |   |   |   |   |   \---licenses
+|           |   |   |   |   |   +---platformdirs
+|           |   |   |   |   |   +---platformdirs-4.4.0.dist-info
+|           |   |   |   |   |   |   \---licenses
+|           |   |   |   |   |   +---tomli
+|           |   |   |   |   |   +---tomli-2.4.0.dist-info
+|           |   |   |   |   |   |   \---licenses
+|           |   |   |   |   |   +---wheel
+|           |   |   |   |   |   |   \---_commands
+|           |   |   |   |   |   +---wheel-0.46.3.dist-info
+|           |   |   |   |   |   |   \---licenses
+|           |   |   |   |   |   +---zipp
+|           |   |   |   |   |   |   \---compat
+|           |   |   |   |   |   \---zipp-3.23.0.dist-info
+|           |   |   |   |   |       \---licenses
+|           |   |   |   |   +---command
+|           |   |   |   |   +---compat
+|           |   |   |   |   \---config
+|           |   |   |   |       \---_validate_pyproject
+|           |   |   |   \---setuptools-84.2.1.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---2S9CdZJe2mSKs1w1
+|           |   |   |   +---humanfriendly
+|           |   |   |   |   \---terminal
+|           |   |   |   \---humanfriendly-10.0.dist-info
+|           |   |   +---2W293VkGB0ncQc4F
+|           |   |   |   +---google
+|           |   |   |   |   +---_upb
+|           |   |   |   |   \---protobuf
+|           |   |   |   |       +---compiler
+|           |   |   |   |       +---internal
+|           |   |   |   |       +---pyext
+|           |   |   |   |       +---testdata
+|           |   |   |   |       \---util
+|           |   |   |   \---protobuf-7.36.2.dist-info
+|           |   |   +---5tkYsG83IXtGOeBJ
+|           |   |   |   +---huggingface_hub
+|           |   |   |   |   +---_hot_reload
+|           |   |   |   |   +---cli
+|           |   |   |   |   +---inference
+|           |   |   |   |   |   +---_generated
+|           |   |   |   |   |   |   \---types
+|           |   |   |   |   |   +---_mcp
+|           |   |   |   |   |   \---_providers
+|           |   |   |   |   +---serialization
+|           |   |   |   |   +---templates
+|           |   |   |   |   \---utils
+|           |   |   |   \---huggingface_hub-2.5.0.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---804C-rYd2uJZDiIc
+|           |   |   |   +---mpmath
+|           |   |   |   |   +---calculus
+|           |   |   |   |   +---functions
+|           |   |   |   |   +---libmp
+|           |   |   |   |   +---matrices
+|           |   |   |   |   \---tests
+|           |   |   |   \---mpmath-1.3.0.dist-info
+|           |   |   +---as3yqK8Uidf4DRFG
+|           |   |   |   +---anyio
+|           |   |   |   |   +---_backends
+|           |   |   |   |   +---_core
+|           |   |   |   |   +---abc
+|           |   |   |   |   \---streams
+|           |   |   |   \---anyio-4.16.0.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---AtAOoIQfq0CmYb0d
+|           |   |   |   +---numpy
+|           |   |   |   |   +---_core
+|           |   |   |   |   |   +---include
+|           |   |   |   |   |   |   \---numpy
+|           |   |   |   |   |   |       \---random
+|           |   |   |   |   |   +---lib
+|           |   |   |   |   |   |   +---npy-pkg-config
+|           |   |   |   |   |   |   \---pkgconfig
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   |       +---data
+|           |   |   |   |   |       \---examples
+|           |   |   |   |   |           +---cython
+|           |   |   |   |   |           \---limited_api
+|           |   |   |   |   +---_pyinstaller
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---_typing
+|           |   |   |   |   +---_utils
+|           |   |   |   |   +---char
+|           |   |   |   |   +---compat
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---core
+|           |   |   |   |   +---doc
+|           |   |   |   |   +---f2py
+|           |   |   |   |   |   +---_backends
+|           |   |   |   |   |   +---src
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   |       \---src
+|           |   |   |   |   |           +---abstract_interface
+|           |   |   |   |   |           +---array_from_pyobj
+|           |   |   |   |   |           +---assumed_shape
+|           |   |   |   |   |           +---block_docstring
+|           |   |   |   |   |           +---callback
+|           |   |   |   |   |           +---cli
+|           |   |   |   |   |           +---common
+|           |   |   |   |   |           +---crackfortran
+|           |   |   |   |   |           +---f2cmap
+|           |   |   |   |   |           +---isocintrin
+|           |   |   |   |   |           +---kind
+|           |   |   |   |   |           +---mixed
+|           |   |   |   |   |           +---modules
+|           |   |   |   |   |           |   +---gh25337
+|           |   |   |   |   |           |   \---gh26920
+|           |   |   |   |   |           +---negative_bounds
+|           |   |   |   |   |           +---parameter
+|           |   |   |   |   |           +---quoted_character
+|           |   |   |   |   |           +---regression
+|           |   |   |   |   |           +---return_character
+|           |   |   |   |   |           +---return_complex
+|           |   |   |   |   |           +---return_integer
+|           |   |   |   |   |           +---return_logical
+|           |   |   |   |   |           +---return_real
+|           |   |   |   |   |           +---routines
+|           |   |   |   |   |           +---size
+|           |   |   |   |   |           +---string
+|           |   |   |   |   |           \---value_attrspec
+|           |   |   |   |   +---fft
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---lib
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   |       \---data
+|           |   |   |   |   +---linalg
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---ma
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---matrixlib
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---polynomial
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---random
+|           |   |   |   |   |   +---_examples
+|           |   |   |   |   |   |   +---cffi
+|           |   |   |   |   |   |   +---cython
+|           |   |   |   |   |   |   \---numba
+|           |   |   |   |   |   +---lib
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   |       \---data
+|           |   |   |   |   +---rec
+|           |   |   |   |   +---strings
+|           |   |   |   |   +---testing
+|           |   |   |   |   |   +---_private
+|           |   |   |   |   |   \---tests
+|           |   |   |   |   +---tests
+|           |   |   |   |   \---typing
+|           |   |   |   |       \---tests
+|           |   |   |   |           \---data
+|           |   |   |   |               +---fail
+|           |   |   |   |               +---misc
+|           |   |   |   |               +---pass
+|           |   |   |   |               \---reveal
+|           |   |   |   +---numpy.libs
+|           |   |   |   \---numpy-2.2.6.dist-info
+|           |   |   +---BQaz9Xlp5ntO9dp7
+|           |   |   |   +---pyreadline3
+|           |   |   |   |   +---clipboard
+|           |   |   |   |   +---configuration
+|           |   |   |   |   +---console
+|           |   |   |   |   +---keysyms
+|           |   |   |   |   +---lineeditor
+|           |   |   |   |   +---logger
+|           |   |   |   |   \---modes
+|           |   |   |   \---pyreadline3-3.5.6.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---bQkq-jtQaZxdVGSq
+|           |   |   |   +---colorama
+|           |   |   |   |   \---tests
+|           |   |   |   \---colorama-0.4.6.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---BtEFl-R-hcDmcIXR
+|           |   |   |   +---packaging
+|           |   |   |   |   \---licenses
+|           |   |   |   \---packaging-26.4.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---ChBXfPwDhUr9W-4d
+|           |   |   |   +---httpcore2
+|           |   |   |   |   +---_async
+|           |   |   |   |   +---_backends
+|           |   |   |   |   \---_sync
+|           |   |   |   \---httpcore2-2.16.2.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---dmobPAmP_aHKMngC
+|           |   |   |   +---idna
+|           |   |   |   \---idna-3.20.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---dpFKRM4m0iNA0wsY
+|           |   |   |   +---truststore
+|           |   |   |   \---truststore-0.10.5.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---e-JTAhKYYWyGAheS
+|           |   |   |   +---onnxruntime
+|           |   |   |   |   +---backend
+|           |   |   |   |   +---capi
+|           |   |   |   |   +---datasets
+|           |   |   |   |   +---quantization
+|           |   |   |   |   |   +---CalTableFlatBuffers
+|           |   |   |   |   |   +---execution_providers
+|           |   |   |   |   |   |   \---qnn
+|           |   |   |   |   |   +---fusions
+|           |   |   |   |   |   \---operators
+|           |   |   |   |   +---tools
+|           |   |   |   |   |   +---mobile_helpers
+|           |   |   |   |   |   +---ort_format_model
+|           |   |   |   |   |   |   \---ort_flatbuffers_py
+|           |   |   |   |   |   |       \---fbs
+|           |   |   |   |   |   \---qdq_helpers
+|           |   |   |   |   \---transformers
+|           |   |   |   |       \---models
+|           |   |   |   |           +---bart
+|           |   |   |   |           +---bert
+|           |   |   |   |           +---gpt2
+|           |   |   |   |           +---llama
+|           |   |   |   |           +---longformer
+|           |   |   |   |           +---phi2
+|           |   |   |   |           +---sam2
+|           |   |   |   |           +---stable_diffusion
+|           |   |   |   |           +---t5
+|           |   |   |   |           \---whisper
+|           |   |   |   \---onnxruntime-1.22.1.dist-info
+|           |   |   +---FfO8Ji0rD58pBxE7
+|           |   |   |   +---httpx2
+|           |   |   |   |   +---_transports
+|           |   |   |   |   \---websockets
+|           |   |   |   \---httpx2-2.16.2.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---fSDTBRp9o7lMzZcg
+|           |   |   |   +---faster_whisper
+|           |   |   |   |   \---assets
+|           |   |   |   \---faster_whisper-1.2.1.dist-info
+|           |   |   +---jazttIciDDfBppkV
+|           |   |   |   +---tokenizers
+|           |   |   |   |   +---decoders
+|           |   |   |   |   +---implementations
+|           |   |   |   |   +---models
+|           |   |   |   |   +---normalizers
+|           |   |   |   |   +---pre_tokenizers
+|           |   |   |   |   +---processors
+|           |   |   |   |   +---tools
+|           |   |   |   |   \---trainers
+|           |   |   |   \---tokenizers-0.23.3.dist-info
+|           |   |   |       \---sboms
+|           |   |   +---jNTfoUS12hU0_sx7
+|           |   |   |   +---h11
+|           |   |   |   \---h11-0.16.0.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---KePkmjHbV4k0tmL4
+|           |   |   |   +---filelock
+|           |   |   |   |   +---_async_lock
+|           |   |   |   |   +---_core
+|           |   |   |   |   +---_filesystem
+|           |   |   |   |   |   \---_windows
+|           |   |   |   |   +---_identity
+|           |   |   |   |   +---_native
+|           |   |   |   |   +---_soft
+|           |   |   |   |   |   +---_exclusive
+|           |   |   |   |   |   +---_read_write
+|           |   |   |   |   |   \---_strict
+|           |   |   |   |   \---_sqlite
+|           |   |   |   \---filelock-4.3.2.dist-info
+|           |   |   |       +---licenses
+|           |   |   |       \---sboms
+|           |   |   +---L5jQQfcF83KnSG-K
+|           |   |   |   +---flatbuffers
+|           |   |   |   \---flatbuffers-25.12.19.dist-info
+|           |   |   +---l73wZGWXp-b90_Rj
+|           |   |   |   +---av
+|           |   |   |   |   +---audio
+|           |   |   |   |   +---codec
+|           |   |   |   |   +---container
+|           |   |   |   |   +---filter
+|           |   |   |   |   +---sidedata
+|           |   |   |   |   +---subtitles
+|           |   |   |   |   \---video
+|           |   |   |   +---av.libs
+|           |   |   |   \---av-16.1.0.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---P_31WHCIXRGt-X2Y
+|           |   |   |   +---click
+|           |   |   |   \---click-8.5.1.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---rP5yAMGxFGdjhcfN
+|           |   |   |   +---fsspec
+|           |   |   |   |   +---implementations
+|           |   |   |   |   \---tests
+|           |   |   |   |       \---abstract
+|           |   |   |   \---fsspec-2026.9.0.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---Sn8gmooevIINtkvA
+|           |   |   |   +---_yaml
+|           |   |   |   +---pyyaml-6.0.4.dist-info
+|           |   |   |   |   \---licenses
+|           |   |   |   \---yaml
+|           |   |   +---SWy05VSGr3jv9gWA
+|           |   |   |   +---hf_xet
+|           |   |   |   \---hf_xet-1.8.0.dist-info
+|           |   |   |       +---licenses
+|           |   |   |       \---sboms
+|           |   |   +---WIGVuMlNBGWLPz5k
+|           |   |   |   +---tqdm
+|           |   |   |   |   \---contrib
+|           |   |   |   \---tqdm-4.70.1.dist-info
+|           |   |   |       \---licenses
+|           |   |   +---XLW9GVWpzWUf17Kh
+|           |   |   |   +---ctranslate2
+|           |   |   |   |   +---converters
+|           |   |   |   |   +---models
+|           |   |   |   |   \---specs
+|           |   |   |   \---ctranslate2-4.6.3.dist-info
+|           |   |   +---xTTK7o47YmnxQqal
+|           |   |   |   +---coloredlogs
+|           |   |   |   |   \---converter
+|           |   |   |   \---coloredlogs-15.0.1.dist-info
+|           |   |   \---YZUhocVSE2Q6SRCQ
+|           |   |       \---typing_extensions-4.16.0.dist-info
+|           |   |           \---licenses
+|           |   +---interpreter-v5
+|           |   |   \---681671c6460fa7c0
+|           |   +---sdists-v10
+|           |   +---simple-v27
+|           |   |   \---pypi
+|           |   \---wheels-v7
+|           |       +---index
+|           |       |   \---b5a45a108adc0684
+|           |       |       +---av
+|           |       |       +---ctranslate2
+|           |       |       +---numpy
+|           |       |       \---onnxruntime
+|           |       \---pypi
+|           |           +---anyio
+|           |           +---av
+|           |           +---click
+|           |           +---colorama
+|           |           +---coloredlogs
+|           |           +---ctranslate2
+|           |           +---faster-whisper
+|           |           +---filelock
+|           |           +---flatbuffers
+|           |           +---fsspec
+|           |           +---h11
+|           |           +---hf-xet
+|           |           +---httpcore2
+|           |           +---httpx2
+|           |           +---huggingface-hub
+|           |           +---humanfriendly
+|           |           +---idna
+|           |           +---mpmath
+|           |           +---numpy
+|           |           +---onnxruntime
+|           |           +---packaging
+|           |           +---protobuf
+|           |           +---pyreadline3
+|           |           +---pyyaml
+|           |           +---setuptools
+|           |           +---sympy
+|           |           +---tokenizers
+|           |           +---tqdm
+|           |           +---truststore
+|           |           \---typing-extensions
+|           +---venv
+|           |   +---Lib
+|           |   |   \---site-packages
+|           |   |       +---_distutils_hack
+|           |   |       +---_yaml
+|           |   |       +---anyio
+|           |   |       |   +---_backends
+|           |   |       |   +---_core
+|           |   |       |   +---abc
+|           |   |       |   \---streams
+|           |   |       +---anyio-4.16.0.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---av
+|           |   |       |   +---audio
+|           |   |       |   +---codec
+|           |   |       |   +---container
+|           |   |       |   +---filter
+|           |   |       |   +---sidedata
+|           |   |       |   +---subtitles
+|           |   |       |   \---video
+|           |   |       +---av.libs
+|           |   |       +---av-16.1.0.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---click
+|           |   |       +---click-8.5.1.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---colorama
+|           |   |       |   \---tests
+|           |   |       +---colorama-0.4.6.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---coloredlogs
+|           |   |       |   \---converter
+|           |   |       +---coloredlogs-15.0.1.dist-info
+|           |   |       +---ctranslate2
+|           |   |       |   +---converters
+|           |   |       |   +---models
+|           |   |       |   \---specs
+|           |   |       +---ctranslate2-4.6.3.dist-info
+|           |   |       +---faster_whisper
+|           |   |       |   \---assets
+|           |   |       +---faster_whisper-1.2.1.dist-info
+|           |   |       +---filelock
+|           |   |       |   +---_async_lock
+|           |   |       |   +---_core
+|           |   |       |   +---_filesystem
+|           |   |       |   |   \---_windows
+|           |   |       |   +---_identity
+|           |   |       |   +---_native
+|           |   |       |   +---_soft
+|           |   |       |   |   +---_exclusive
+|           |   |       |   |   +---_read_write
+|           |   |       |   |   \---_strict
+|           |   |       |   \---_sqlite
+|           |   |       +---filelock-4.3.2.dist-info
+|           |   |       |   +---licenses
+|           |   |       |   \---sboms
+|           |   |       +---flatbuffers
+|           |   |       +---flatbuffers-25.12.19.dist-info
+|           |   |       +---fsspec
+|           |   |       |   +---implementations
+|           |   |       |   \---tests
+|           |   |       |       \---abstract
+|           |   |       +---fsspec-2026.9.0.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---google
+|           |   |       |   +---_upb
+|           |   |       |   \---protobuf
+|           |   |       |       +---compiler
+|           |   |       |       +---internal
+|           |   |       |       +---pyext
+|           |   |       |       +---testdata
+|           |   |       |       \---util
+|           |   |       +---h11
+|           |   |       +---h11-0.16.0.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---hf_xet
+|           |   |       +---hf_xet-1.8.0.dist-info
+|           |   |       |   +---licenses
+|           |   |       |   \---sboms
+|           |   |       +---httpcore2
+|           |   |       |   +---_async
+|           |   |       |   +---_backends
+|           |   |       |   \---_sync
+|           |   |       +---httpcore2-2.16.2.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---httpx2
+|           |   |       |   +---_transports
+|           |   |       |   \---websockets
+|           |   |       +---httpx2-2.16.2.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---huggingface_hub
+|           |   |       |   +---_hot_reload
+|           |   |       |   +---cli
+|           |   |       |   +---inference
+|           |   |       |   |   +---_generated
+|           |   |       |   |   |   \---types
+|           |   |       |   |   +---_mcp
+|           |   |       |   |   \---_providers
+|           |   |       |   +---serialization
+|           |   |       |   +---templates
+|           |   |       |   \---utils
+|           |   |       +---huggingface_hub-2.5.0.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---humanfriendly
+|           |   |       |   \---terminal
+|           |   |       +---humanfriendly-10.0.dist-info
+|           |   |       +---idna
+|           |   |       +---idna-3.20.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---mpmath
+|           |   |       |   +---calculus
+|           |   |       |   +---functions
+|           |   |       |   +---libmp
+|           |   |       |   +---matrices
+|           |   |       |   \---tests
+|           |   |       +---mpmath-1.3.0.dist-info
+|           |   |       +---numpy
+|           |   |       |   +---_core
+|           |   |       |   |   +---include
+|           |   |       |   |   |   \---numpy
+|           |   |       |   |   |       \---random
+|           |   |       |   |   +---lib
+|           |   |       |   |   |   +---npy-pkg-config
+|           |   |       |   |   |   \---pkgconfig
+|           |   |       |   |   \---tests
+|           |   |       |   |       +---data
+|           |   |       |   |       \---examples
+|           |   |       |   |           +---cython
+|           |   |       |   |           \---limited_api
+|           |   |       |   +---_pyinstaller
+|           |   |       |   |   \---tests
+|           |   |       |   +---_typing
+|           |   |       |   +---_utils
+|           |   |       |   +---char
+|           |   |       |   +---compat
+|           |   |       |   |   \---tests
+|           |   |       |   +---core
+|           |   |       |   +---doc
+|           |   |       |   +---f2py
+|           |   |       |   |   +---_backends
+|           |   |       |   |   +---src
+|           |   |       |   |   \---tests
+|           |   |       |   |       \---src
+|           |   |       |   |           +---abstract_interface
+|           |   |       |   |           +---array_from_pyobj
+|           |   |       |   |           +---assumed_shape
+|           |   |       |   |           +---block_docstring
+|           |   |       |   |           +---callback
+|           |   |       |   |           +---cli
+|           |   |       |   |           +---common
+|           |   |       |   |           +---crackfortran
+|           |   |       |   |           +---f2cmap
+|           |   |       |   |           +---isocintrin
+|           |   |       |   |           +---kind
+|           |   |       |   |           +---mixed
+|           |   |       |   |           +---modules
+|           |   |       |   |           |   +---gh25337
+|           |   |       |   |           |   \---gh26920
+|           |   |       |   |           +---negative_bounds
+|           |   |       |   |           +---parameter
+|           |   |       |   |           +---quoted_character
+|           |   |       |   |           +---regression
+|           |   |       |   |           +---return_character
+|           |   |       |   |           +---return_complex
+|           |   |       |   |           +---return_integer
+|           |   |       |   |           +---return_logical
+|           |   |       |   |           +---return_real
+|           |   |       |   |           +---routines
+|           |   |       |   |           +---size
+|           |   |       |   |           +---string
+|           |   |       |   |           \---value_attrspec
+|           |   |       |   +---fft
+|           |   |       |   |   \---tests
+|           |   |       |   +---lib
+|           |   |       |   |   \---tests
+|           |   |       |   |       \---data
+|           |   |       |   +---linalg
+|           |   |       |   |   \---tests
+|           |   |       |   +---ma
+|           |   |       |   |   \---tests
+|           |   |       |   +---matrixlib
+|           |   |       |   |   \---tests
+|           |   |       |   +---polynomial
+|           |   |       |   |   \---tests
+|           |   |       |   +---random
+|           |   |       |   |   +---_examples
+|           |   |       |   |   |   +---cffi
+|           |   |       |   |   |   +---cython
+|           |   |       |   |   |   \---numba
+|           |   |       |   |   +---lib
+|           |   |       |   |   \---tests
+|           |   |       |   |       \---data
+|           |   |       |   +---rec
+|           |   |       |   +---strings
+|           |   |       |   +---testing
+|           |   |       |   |   +---_private
+|           |   |       |   |   \---tests
+|           |   |       |   +---tests
+|           |   |       |   \---typing
+|           |   |       |       \---tests
+|           |   |       |           \---data
+|           |   |       |               +---fail
+|           |   |       |               +---misc
+|           |   |       |               +---pass
+|           |   |       |               \---reveal
+|           |   |       +---numpy.libs
+|           |   |       +---numpy-2.2.6.dist-info
+|           |   |       +---onnxruntime
+|           |   |       |   +---backend
+|           |   |       |   +---capi
+|           |   |       |   +---datasets
+|           |   |       |   +---quantization
+|           |   |       |   |   +---CalTableFlatBuffers
+|           |   |       |   |   +---execution_providers
+|           |   |       |   |   |   \---qnn
+|           |   |       |   |   +---fusions
+|           |   |       |   |   \---operators
+|           |   |       |   +---tools
+|           |   |       |   |   +---mobile_helpers
+|           |   |       |   |   +---ort_format_model
+|           |   |       |   |   |   \---ort_flatbuffers_py
+|           |   |       |   |   |       \---fbs
+|           |   |       |   |   \---qdq_helpers
+|           |   |       |   \---transformers
+|           |   |       |       \---models
+|           |   |       |           +---bart
+|           |   |       |           +---bert
+|           |   |       |           +---gpt2
+|           |   |       |           +---llama
+|           |   |       |           +---longformer
+|           |   |       |           +---phi2
+|           |   |       |           +---sam2
+|           |   |       |           +---stable_diffusion
+|           |   |       |           +---t5
+|           |   |       |           \---whisper
+|           |   |       +---onnxruntime-1.22.1.dist-info
+|           |   |       +---packaging
+|           |   |       |   \---licenses
+|           |   |       +---packaging-26.4.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---protobuf-7.36.2.dist-info
+|           |   |       +---pyreadline3
+|           |   |       |   +---clipboard
+|           |   |       |   +---configuration
+|           |   |       |   +---console
+|           |   |       |   +---keysyms
+|           |   |       |   +---lineeditor
+|           |   |       |   +---logger
+|           |   |       |   \---modes
+|           |   |       +---pyreadline3-3.5.6.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---pyyaml-6.0.4.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---setuptools
+|           |   |       |   +---_distutils
+|           |   |       |   |   +---command
+|           |   |       |   |   +---compat
+|           |   |       |   |   \---compilers
+|           |   |       |   |       +---C
+|           |   |       |   |       \---platform
+|           |   |       |   +---_vendor
+|           |   |       |   |   +---autocommand
+|           |   |       |   |   +---autocommand-2.2.2.dist-info
+|           |   |       |   |   +---backports
+|           |   |       |   |   |   \---tarfile
+|           |   |       |   |   |       \---compat
+|           |   |       |   |   +---backports.tarfile-1.2.0.dist-info
+|           |   |       |   |   +---importlib_metadata
+|           |   |       |   |   |   \---compat
+|           |   |       |   |   +---importlib_metadata-8.7.1.dist-info
+|           |   |       |   |   |   \---licenses
+|           |   |       |   |   +---jaraco
+|           |   |       |   |   |   +---context
+|           |   |       |   |   |   +---functools
+|           |   |       |   |   |   \---text
+|           |   |       |   |   +---jaraco.text-4.0.0.dist-info
+|           |   |       |   |   +---jaraco_context-6.1.0.dist-info
+|           |   |       |   |   |   \---licenses
+|           |   |       |   |   +---jaraco_functools-4.4.0.dist-info
+|           |   |       |   |   |   \---licenses
+|           |   |       |   |   +---more_itertools
+|           |   |       |   |   +---more_itertools-10.8.0.dist-info
+|           |   |       |   |   |   \---licenses
+|           |   |       |   |   +---packaging
+|           |   |       |   |   |   \---licenses
+|           |   |       |   |   +---packaging-26.3.dist-info
+|           |   |       |   |   |   \---licenses
+|           |   |       |   |   +---platformdirs
+|           |   |       |   |   +---platformdirs-4.4.0.dist-info
+|           |   |       |   |   |   \---licenses
+|           |   |       |   |   +---tomli
+|           |   |       |   |   +---tomli-2.4.0.dist-info
+|           |   |       |   |   |   \---licenses
+|           |   |       |   |   +---wheel
+|           |   |       |   |   |   \---_commands
+|           |   |       |   |   +---wheel-0.46.3.dist-info
+|           |   |       |   |   |   \---licenses
+|           |   |       |   |   +---zipp
+|           |   |       |   |   |   \---compat
+|           |   |       |   |   \---zipp-3.23.0.dist-info
+|           |   |       |   |       \---licenses
+|           |   |       |   +---command
+|           |   |       |   +---compat
+|           |   |       |   \---config
+|           |   |       |       \---_validate_pyproject
+|           |   |       +---setuptools-84.2.1.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---sympy
+|           |   |       |   +---algebras
+|           |   |       |   |   \---tests
+|           |   |       |   +---assumptions
+|           |   |       |   |   +---handlers
+|           |   |       |   |   +---predicates
+|           |   |       |   |   +---relation
+|           |   |       |   |   \---tests
+|           |   |       |   +---benchmarks
+|           |   |       |   +---calculus
+|           |   |       |   |   \---tests
+|           |   |       |   +---categories
+|           |   |       |   |   \---tests
+|           |   |       |   +---codegen
+|           |   |       |   |   \---tests
+|           |   |       |   +---combinatorics
+|           |   |       |   |   \---tests
+|           |   |       |   +---concrete
+|           |   |       |   |   \---tests
+|           |   |       |   +---core
+|           |   |       |   |   +---benchmarks
+|           |   |       |   |   \---tests
+|           |   |       |   +---crypto
+|           |   |       |   |   \---tests
+|           |   |       |   +---diffgeom
+|           |   |       |   |   \---tests
+|           |   |       |   +---discrete
+|           |   |       |   |   \---tests
+|           |   |       |   +---external
+|           |   |       |   |   \---tests
+|           |   |       |   +---functions
+|           |   |       |   |   +---combinatorial
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---elementary
+|           |   |       |   |   |   +---benchmarks
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   \---special
+|           |   |       |   |       +---benchmarks
+|           |   |       |   |       \---tests
+|           |   |       |   +---geometry
+|           |   |       |   |   \---tests
+|           |   |       |   +---holonomic
+|           |   |       |   |   \---tests
+|           |   |       |   +---integrals
+|           |   |       |   |   +---benchmarks
+|           |   |       |   |   \---tests
+|           |   |       |   +---interactive
+|           |   |       |   |   \---tests
+|           |   |       |   +---liealgebras
+|           |   |       |   |   \---tests
+|           |   |       |   +---logic
+|           |   |       |   |   +---algorithms
+|           |   |       |   |   +---tests
+|           |   |       |   |   \---utilities
+|           |   |       |   +---matrices
+|           |   |       |   |   +---benchmarks
+|           |   |       |   |   +---expressions
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   \---tests
+|           |   |       |   +---multipledispatch
+|           |   |       |   |   \---tests
+|           |   |       |   +---ntheory
+|           |   |       |   |   \---tests
+|           |   |       |   +---parsing
+|           |   |       |   |   +---autolev
+|           |   |       |   |   |   +---_antlr
+|           |   |       |   |   |   \---test-examples
+|           |   |       |   |   |       \---pydy-example-repo
+|           |   |       |   |   +---c
+|           |   |       |   |   +---fortran
+|           |   |       |   |   +---latex
+|           |   |       |   |   |   +---_antlr
+|           |   |       |   |   |   \---lark
+|           |   |       |   |   |       \---grammar
+|           |   |       |   |   \---tests
+|           |   |       |   +---physics
+|           |   |       |   |   +---biomechanics
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---continuum_mechanics
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---control
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---hep
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---mechanics
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---optics
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---quantum
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---tests
+|           |   |       |   |   +---units
+|           |   |       |   |   |   +---definitions
+|           |   |       |   |   |   +---systems
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   \---vector
+|           |   |       |   |       \---tests
+|           |   |       |   +---plotting
+|           |   |       |   |   +---backends
+|           |   |       |   |   |   +---matplotlibbackend
+|           |   |       |   |   |   \---textbackend
+|           |   |       |   |   +---intervalmath
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---pygletplot
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   \---tests
+|           |   |       |   +---polys
+|           |   |       |   |   +---agca
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---benchmarks
+|           |   |       |   |   +---domains
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---matrices
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---numberfields
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   \---tests
+|           |   |       |   +---printing
+|           |   |       |   |   +---pretty
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   \---tests
+|           |   |       |   +---sandbox
+|           |   |       |   |   \---tests
+|           |   |       |   +---series
+|           |   |       |   |   +---benchmarks
+|           |   |       |   |   \---tests
+|           |   |       |   +---sets
+|           |   |       |   |   +---handlers
+|           |   |       |   |   \---tests
+|           |   |       |   +---simplify
+|           |   |       |   |   \---tests
+|           |   |       |   +---solvers
+|           |   |       |   |   +---benchmarks
+|           |   |       |   |   +---diophantine
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---ode
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   \---tests
+|           |   |       |   +---stats
+|           |   |       |   |   +---sampling
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   \---tests
+|           |   |       |   +---strategies
+|           |   |       |   |   +---branch
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   \---tests
+|           |   |       |   +---tensor
+|           |   |       |   |   +---array
+|           |   |       |   |   |   +---expressions
+|           |   |       |   |   |   |   \---tests
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   \---tests
+|           |   |       |   +---testing
+|           |   |       |   |   \---tests
+|           |   |       |   +---unify
+|           |   |       |   |   \---tests
+|           |   |       |   +---utilities
+|           |   |       |   |   +---_compilation
+|           |   |       |   |   |   \---tests
+|           |   |       |   |   +---mathml
+|           |   |       |   |   |   \---data
+|           |   |       |   |   \---tests
+|           |   |       |   \---vector
+|           |   |       |       \---tests
+|           |   |       +---sympy-1.14.0.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---tokenizers
+|           |   |       |   +---decoders
+|           |   |       |   +---implementations
+|           |   |       |   +---models
+|           |   |       |   +---normalizers
+|           |   |       |   +---pre_tokenizers
+|           |   |       |   +---processors
+|           |   |       |   +---tools
+|           |   |       |   \---trainers
+|           |   |       +---tokenizers-0.23.3.dist-info
+|           |   |       |   \---sboms
+|           |   |       +---tqdm
+|           |   |       |   \---contrib
+|           |   |       +---tqdm-4.70.1.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---truststore
+|           |   |       +---truststore-0.10.5.dist-info
+|           |   |       |   \---licenses
+|           |   |       +---typing_extensions-4.16.0.dist-info
+|           |   |       |   \---licenses
+|           |   |       \---yaml
+|           |   +---Scripts
+|           |   \---share
+|           |       \---man
+|           |           \---man1
+|           +---wheelhouse
+|           \---whisper-tiny
++---test-results
+|   +---acceptance-check
+|   +---ai-preview-dist
+|   |   \---assets
+|   +---ai-preview-guided
+|   +---ai-preview-playwright
+|   +---audit-baseline
+|   +---audit-docker
+|   +---audit-persistence
+|   +---audit-staff-red
+|   |   \---staff-returning-to-an-open-69a94-lbacks-saved-in-another-tab
+|   +---audit-targeted
+|   +---audit-voice-green
+|   +---audit-voice-red
+|   |   +---.playwright-artifacts-0
+|   |   |   \---traces
+|   |   |       +---resources
+|   |   |       \---screencast
+|   |   \---speech-en-IN-microphone-re-5be5e-and-answers-only-after-Send
+|   +---booking-management-final-20261130
+|   |   +---booking-management-a-calle-39619--cancel-a-real-demo-booking
+|   |   \---staff-live-staff-reads-its-98c33-lback-over-HTTPS-and-SQLite
+|   +---clinic-directory-20261130
+|   |   \---staff-live-staff-reads-its-98c33-lback-over-HTTPS-and-SQLite
+|   +---clinic-directory-final-20261130
+|   |   \---staff-live-staff-reads-its-98c33-lback-over-HTTPS-and-SQLite
+|   +---consent-visual-20261130
+|   +---daybook-baseline
+|   +---daybook-dialog
+|   +---daybook-final
+|   +---daybook-visual
+|   +---final-browser
+|   +---goal-20261130-consent
+|   |   +---ai-local-Ollama-consent-ma-ad8d0-l-fictional-prompt-boundary
+|   |   +---ai-remote-Ollama-consent-m-ec2a9-l-fictional-prompt-boundary
+|   |   +---ai-stale-provider-consent--61090--does-not-retry-the-AI-turn
+|   |   \---ai-typed-and-dictated-subm-21e93-and-canonical-data-boundary
+|   +---goal-20261130-consent-verified
+|   +---goal-20261130-integration
+|   +---master-baseline
+|   +---medicall-review-tunnel
+|   +---qa-worker
+|   +---releasecheck-20261130
+|   |   \---staff-live-staff-signs-in--b82ff-rough-real-HTTPS-and-SQLite
+|   +---staff-audit-final-20261130
+|   |   +---booking-management-a-calle-39619--cancel-a-real-demo-booking
+|   |   \---staff-live-staff-reads-its-98c33-lback-over-HTTPS-and-SQLite
+|   +---staff-conflict-red
+|   |   \---staff-live-staff-signs-in--b82ff-rough-real-HTTPS-and-SQLite
+|   +---staff-preview-20261130
+|   |   \---staff-live-staff-signs-in--4c003-rough-real-HTTPS-and-SQLite
+|   +---submission-20261130-browser
+|   +---submission-20261130-final
+|   +---submission-20261130-reviewed
+|   +---submission-browser-qa
+|   \---submission-recording
+\---tests
+    \---fixtures
