@@ -28,6 +28,26 @@ $espeak = 'C:\path\to\eSpeak NG\espeak-ng.exe'
 
 The listener is always `127.0.0.1` (IPv4). `--port` defaults to `8765`; `--cpu-threads` defaults to `2` and allows `1` to `8`. Ctrl+C stops the process.
 
+## Enable local transcription in Voice Demo
+
+After starting the sidecar, build the app with `npm run build`. Start the regular Node server in a second terminal. Use an in-memory database for a disposable preview:
+
+```powershell
+$env:HOST = '127.0.0.1'
+$env:PUBLIC_ORIGIN = ''
+$env:DB_PATH = ':memory:'
+$env:MEDICALL_LOCAL_SPEECH_URL = 'http://127.0.0.1:8765'
+npm start
+```
+
+On POSIX: `HOST=127.0.0.1 PUBLIC_ORIGIN= DB_PATH=:memory: MEDICALL_LOCAL_SPEECH_URL=http://127.0.0.1:8765 npm start`. Adjust the sidecar port in both terminals if needed. This is an environment variable for Node, not a Vite build setting. The app still starts without a `.env` file, keys, or the sidecar when the variable is unset. Do not set it for Docker Compose, Render, a reverse proxy, or a tunnel.
+
+Open `http://127.0.0.1:8080/#demo` directly (use the literal address, not a LAN hostname) and select **Use local English transcription**. Choose **Record locally**, speak one fictional English message, then choose **Finish recording**. The default limit is 12 seconds. Review or edit the draft, then press **Send**. To use the separate local voice, select **Read replies aloud locally**. It reads the latest receptionist reply, then new replies in the same session until turned off. **Stop audio**, **Start over**, or leaving local mode cancels any in-progress audio; stopping cannot undo processing already done. Standard browser speech is still available outside local mode. A local failure leaves the reply readable and does not switch to a browser or cloud voice.
+
+With the option enabled, the app posts a 16 kHz mono PCM16 WAV to its own loopback server, which forwards it to the same-host sidecar. The transcript is returned to the composer only. The guided conversation or an independently enabled AI preview only receives the draft after **Send**, under its existing rules. Local read-aloud sends the displayed reply text, not raw visitor input or booking codes, to eSpeak through the Node route and plays the returned WAV in Chromium. Neither route persists speech data. Use fictional information only. This is turn-based speech with complete WAVs, not streaming, telephony, or full-duplex voice. The demo read-aloud UI uses English only.
+
+If the browser blocks automatic playback, select **Play reply** to use the WAV already generated. When the local engine is busy, **Retry reply audio** requests the current reply again; there is no background retry or vendor fallback. **Stop audio** also turns off read-aloud so a pending reply will not start speaking later.
+
 ## HTTP contract
 
 | Request | Success | Limits |
@@ -85,3 +105,5 @@ $env:MEDICALL_SPEECH_TEST_MODEL = 'services/speech-local/.cache/whisper-tiny'
 ```
 
 For the Node adapter, run `node --test tests/local-speech-provider.test.mjs` for loopback HTTP fixtures and injected-transport checks. To include the real-engine smoke test, start the provisioned Python sidecar and set `MEDICALL_LOCAL_SPEECH_SMOKE_URL` to its bare loopback origin before running that command; stop the sidecar afterward. The Node smoke passed on Windows x64 with the cached engines above: it checks English and Hindi synthesis and recovers key phrases from an in-memory English round trip. It does not exercise microphones, speakers, hardware latency, or streaming.
+
+After `npm run build`, run `npm run test:e2e -- local-speech.spec.mjs`. The normal tests use synthetic oscillator audio and injected sidecar responses to check capture, WAV framing, explicit submission, playback, and cancellation. With `MEDICALL_LOCAL_SPEECH_SMOKE_URL` set, separate checks use Chromium's AudioWorklet and actual Faster-Whisper inference and play live eSpeak output for fictional receptionist replies. Playback checks the browser media event with the element muted, not a physical speaker. Transcription checks routing and correction, not word accuracy: the tiny checkpoint misheard “clinic hours” as “cleaning cows” in an initial smoke. Physical microphones, speakers, accented speech and real clinic conditions still need separate evaluation.

@@ -65,6 +65,14 @@ async function setup(respond = () => undefined, clock = () => new Date('2026-11-
   return { voice, requests, send, last, byPath };
 }
 
+test('guided fallback recognizes a request to get in touch without contacting staff', async () => {
+  const { send, last, byPath } = await setup();
+  await send('Can someone get in touch?');
+  assert.match(last(), /demo callback request.*no live transfer/i);
+  assert.equal(byPath('/api/receptionist/actions/propose').length, 0);
+  assert.equal(byPath('/api/receptionist/actions/confirm').length, 0);
+});
+
 async function prepareBooking(send) {
   await send('book an appointment', 'Rao', 'tomorrow', '9:30 a.m.', 'Sample Guest', '0000000007');
 }
@@ -320,6 +328,43 @@ test('requests to change existing visits do not start bookings or collect aliase
   assert.equal(byPath('/api/callbacks').length, 0);
   await send('Cancel');
   assert.equal(voice.getSnapshot().flow.step, 'idle');
+});
+
+test('guided and enabled AI chat route existing booking questions without requests or disclosure', async () => {
+  for (const aiEnabled of [false, true]) {
+    const { voice, send, last, requests } = await setup(({ url }) => {
+      if (url.pathname === '/api/clinic') return json({ ...overview, aiAvailable: true, aiPreview: localConsent });
+      if (url.pathname === '/api/receptionist/turn') return json({ kind: 'workflow', workflow: 'booking' });
+    });
+    voice.setAiEnabled(aiEnabled);
+    assert.equal(voice.getSnapshot().aiEnabled, aiEnabled);
+    const requestCount = requests.length;
+    for (const text of ['Can you tell me what time my booking is?', 'Please show me my next appointment', 'Do I have an appointment?']) {
+      await send(text);
+      assert.match(last(), /manage demo booking.*enter your code from this browser.*demo callback/i, text);
+      assert.equal(voice.getSnapshot().flow.step, 'idle');
+      assert.equal(voice.getSnapshot().bookingCode, null);
+    }
+    assert.equal(requests.length, requestCount);
+  }
+});
+
+test('existing booking guidance preserves a pending review and distinguishes new availability and policy questions', async () => {
+  const { voice, send, last, requests, byPath } = await setup();
+  await send('What is the cancellation policy for my booking?');
+  assert.match(last(), /Arrive ten minutes early\./u);
+  await send('Is Dr. Sample Rao available tomorrow?');
+  assert.equal(byPath('/api/availability').length, 1);
+  await prepareBooking(send);
+  const { flow } = voice.getSnapshot();
+  assert.equal(flow.step, 'confirm');
+  const requestCount = requests.length;
+  await send('When is my next appointment?');
+  assert.match(last(), /manage demo booking.*unsaved.*say “cancel”/iu);
+  assert.deepEqual(voice.getSnapshot().flow, flow);
+  assert.equal(requests.length, requestCount);
+  await send('Confirm booking');
+  assert.equal(byPath('/api/receptionist/actions/confirm').length, 1);
 });
 
 test('only saved bookings show a code and chat never echoes or forwards it', async () => {

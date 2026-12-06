@@ -33,6 +33,7 @@
 .medical-voice__audio button:disabled { border-color: var(--line); background: var(--canvas); color: var(--muted); }
 .medical-voice__audio-note, .medical-voice__speech-status { color: var(--muted); font-size: 12px; }
 .medical-voice__ai-option { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
+.medical-voice__ai-option input { accent-color: var(--accent); }
 .medical-voice__speech-status { min-height: 1.3em; }
 .medical-voice__form { display: grid; gap: 4px; min-width: 0; }
 .medical-voice__form label { font-size: 13px; font-weight: 600; }

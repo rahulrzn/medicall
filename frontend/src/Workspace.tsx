@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { ApiError, demoApi, errorMessage } from './api';
 import type { Appointment, Call, Callback, StaffWorkspace, WorkspaceOverview } from './api';
 import { Appointments } from './appointments';
+import type { AppointmentControls } from './appointments';
 import { clinicNow } from './dates';
 import { Callbacks, CallHistory, ClinicSettings, Dashboard } from './pages';
 import { ErrorBox, Loading, PageHeader } from './ui';
@@ -58,6 +59,7 @@ export function Workspace({ route, openBooking, staff }: { route: WorkspaceRoute
   const [refreshFailed, setRefreshFailed] = useState(false);
   const [now, setNow] = useState(clinicNow);
   const mutationRevision = useRef(0);
+  const appointmentControls = useRef<AppointmentControls>(null);
 
   useEffect(() => {
     let active: AbortController | undefined;
@@ -122,35 +124,43 @@ export function Workspace({ route, openBooking, staff }: { route: WorkspaceRoute
     });
   }
 
-  if (state.status === 'loading') return <><PageHeader title={route.label} description={route.description} /><Loading>Loading clinic data…</Loading></>;
-  if (state.status === 'error') return <><PageHeader title={route.label} description={route.description} /><ErrorBox message={state.message} retry={() => {
+  function retry() {
     setState({ status: 'loading' });
     setAttempt((current) => current + 1);
-  }} /></>;
+  }
 
-  const data = state.data;
+  let description = route.description;
+  let action: ReactNode;
   let content: ReactNode;
-  switch (route.hash) {
-    case '#appointments':
-      content = <Appointments api={api} doctors={data.doctors} appointments={data.appointments} today={now.date} openBooking={openBooking} onChange={saveAppointment} onRefresh={() => setAttempt((current) => current + 1)} />;
-      break;
-    case '#calls':
-      content = <><PageHeader title={route.label} description={route.description} />{staff
-        ? <StaffCallHistory staff={staff} callbacks={data.callbacks} />
-        : <CallHistory calls={data.calls ?? []} callbacks={data.callbacks} />}</>;
-      break;
-    case '#callbacks':
-      content = <><PageHeader title={route.label} description={route.description} /><Callbacks api={api} callbacks={data.callbacks} onChange={saveCallback} allowCreate={!!staff} /></>;
-      break;
-    case '#settings':
-      content = <><PageHeader title={route.label} description={route.description} /><ClinicSettings clinic={data.clinic} doctors={data.doctors} staffPreview={!!staff} /></>;
-      break;
-    default: {
-      const description = staff ? `Appointments and follow-up for ${data.clinic.name}.` : route.description;
-      content = <><PageHeader title="Dashboard" description={description} action={
-        <a className="btn btn-secondary" href={staff ? '#staff/appointments/new' : '#appointments/new'}><Plus size={16} aria-hidden="true" />New appointment</a>
-      } /><Dashboard overview={data} date={now.date} time={now.time} staffPreview={!!staff} /></>;
+  if (state.status === 'loading') content = <Loading>Loading clinic data…</Loading>;
+  else if (state.status === 'error') content = <ErrorBox message={state.message} retry={retry} />;
+  else {
+    const data = state.data;
+    switch (route.hash) {
+      case '#appointments':
+        action = <button className="btn btn-secondary" type="button" onClick={() => appointmentControls.current?.focusBooking()}>
+          <Plus size={16} aria-hidden="true" />New appointment
+        </button>;
+        content = <Appointments ref={appointmentControls} api={api} doctors={data.doctors} appointments={data.appointments} today={now.date} openBooking={openBooking} onChange={saveAppointment} onRefresh={() => setAttempt((current) => current + 1)} />;
+        break;
+      case '#calls':
+        content = staff ? <StaffCallHistory staff={staff} callbacks={data.callbacks} /> : <CallHistory calls={data.calls ?? []} callbacks={data.callbacks} />;
+        break;
+      case '#callbacks':
+        content = <Callbacks api={api} callbacks={data.callbacks} onChange={saveCallback} allowCreate={!!staff} />;
+        break;
+      case '#settings':
+        content = <ClinicSettings clinic={data.clinic} doctors={data.doctors} staffPreview={!!staff} />;
+        break;
+      default:
+        if (staff) description = `Appointments and follow-up for ${data.clinic.name}.`;
+        action = <a className="btn btn-secondary" href={staff ? '#staff/appointments/new' : '#appointments/new'}><Plus size={16} aria-hidden="true" />New appointment</a>;
+        content = <Dashboard overview={data} date={now.date} time={now.time} staffPreview={!!staff} />;
     }
   }
-  return <>{refreshFailed ? <ErrorBox message="Could not refresh clinic records. Showing the last loaded data." retry={() => setAttempt((current) => current + 1)} /> : null}{content}</>;
+  return <>
+    <PageHeader title={route.label} description={description} action={action} />
+    {state.status === 'ready' && refreshFailed ? <ErrorBox message="Could not refresh clinic records. Showing the last loaded data." retry={() => setAttempt((current) => current + 1)} /> : null}
+    {content}
+  </>;
 }

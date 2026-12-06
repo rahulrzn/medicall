@@ -23,6 +23,7 @@ export function loadReceptionistConfig({ env = process.env, host, publicOrigin, 
     const loopback = provider.isLoopback;
     return {
       provider,
+      structuredTools: loopback,
       allowMessage: loopback ? (message) => message : safeExample,
       aiPreview: { provider: 'ollama', egress: loopback ? 'loopback_fictional_prompts' : 'canonical_examples' },
     };

@@ -59,6 +59,27 @@ test('en-IN microphone recognition drafts a question and answers only after Send
   await expect(conversation.getByText(answer, { exact: true })).toBeVisible();
 });
 
+test('keyboard focus follows microphone start, stop and capture errors', async ({ page }) => {
+  await installSpeechMock(page);
+  await page.goto('/#demo');
+  await readyVoice(page);
+  const start = page.getByRole('button', { name: 'Start microphone', exact: true });
+  const stop = page.getByRole('button', { name: 'Stop audio', exact: true });
+  const { message } = voiceControls(page);
+
+  await start.press('Enter');
+  await expect(stop).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(start).toBeEnabled();
+  await expect(message).toBeFocused();
+
+  await start.press('Space');
+  await expect(stop).toBeFocused();
+  await page.evaluate(() => window.mockSpeechRecognition.fail('not-allowed'));
+  await expect(page.getByText(/allow microphone access in this site’s permissions/i)).toBeVisible();
+  await expect(message).toBeFocused();
+});
+
 test('permission denial, missing input, silence and stuck recognition are recoverable', async ({ page }) => {
   await installSpeechMock(page);
   await page.clock.install();

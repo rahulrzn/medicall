@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { randomBytes, scryptSync } from 'node:crypto';
+import { mkdtempDisposableSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { createStaffAuth } from '../server/auth/staff.mjs';
 import { openStore } from '../server/data.mjs';
@@ -22,7 +25,7 @@ function stubClinic(key) {
   return { overview: () => ({ clinic: { name: key }, doctors: [], appointments: [], callbacks: [], calls: [{ id: key }] }) };
 }
 
-async function fixture(context, { enabled = true, persisted = false, profiles, writeStaffAudit } = {}) {
+async function fixture(context, { enabled = true, persisted = false, profiles, writeStaffAudit, staffAuditReady } = {}) {
   let time = start;
   const auth = createStaffAuth({ accounts, now: () => time });
   const store = openStore(':memory:', { now: () => new Date(time), clinicWorkspaces: persisted });
@@ -31,7 +34,7 @@ async function fixture(context, { enabled = true, persisted = false, profiles, w
     persisted ? store.provisionClinic(workspaceKey, profiles?.[workspaceKey]) : stubClinic(workspaceKey),
   ]));
   const staffAccess = enabled ? { auth, clinics } : undefined;
-  const server = createApp({ store, publicOrigin, staffAccess, writeStaffAudit });
+  const server = createApp({ store, publicOrigin, staffAccess, writeStaffAudit, staffAuditReady });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   context.after(() => new Promise((resolve) => server.close(resolve)));
   const request = (path, { method = 'GET', body, cookie, origin, fetchSite } = {}) => fetch(
@@ -60,6 +63,34 @@ function staffCookie(response) {
   assert.doesNotMatch(cookie, /(?:^|;\s*)Domain=/iu);
   return cookie.split(';')[0];
 }
+
+test('staff audit capacity degrades health without discarding existing rows or changing authorized operations', { skip: process.platform === 'win32' }, async (context) => {
+  const { openStaffAuditFile } = await import('../server/auth/audit-file.mjs');
+  using temp = mkdtempDisposableSync(join(tmpdir(), 'medicall-audit-http-'));
+  const path = join(temp.path, 'activity.ndjson');
+  const sink = openStaffAuditFile(path, { maxBytes: 400 });
+  try {
+    const { request, login } = await fixture(context, { persisted: true, writeStaffAudit: sink.write, staffAuditReady: sink.ready });
+    assert.equal((await request('/api/health')).status, 200);
+    const cookie = staffCookie(await login('desk'));
+    const before = readFileSync(path, 'utf8');
+    assert.match(before, /"action":"auth.sign_in"/u);
+    const creation = await request('/api/staff/callbacks', { ...includeOrigin, method: 'POST', cookie,
+      body: { callerName: 'Synthetic Audit Callback', phone: '0000000063', reason: 'staff' } });
+    assert.equal(creation.status, 201);
+    const { callback } = await creation.json();
+    const health = await request('/api/health');
+    assert.equal(health.status, 503);
+    assert.deepEqual(await health.json(), { status: 'unavailable' });
+    assert.equal(readFileSync(path, 'utf8'), before);
+    const overview = await request('/api/staff/overview', { cookie });
+    assert.equal(overview.status, 200);
+    assert.deepEqual((await overview.json()).callbacks, [callback]);
+  } finally {
+    sink.close();
+  }
+  assert.throws(() => openStaffAuditFile(path, { maxBytes: 400 }), /Staff audit file/u);
+});
 
 test('staff audit records outcomes and pseudonyms without request, credential or record details', async (context) => {
   const events = [];

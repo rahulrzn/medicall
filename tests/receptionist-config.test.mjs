@@ -19,6 +19,7 @@ test('preview metadata describes the configured provider and its existing prompt
   ]) {
     const config = loadReceptionistConfig({ host: '127.0.0.1', env: profile, fetchImpl: () => assert.fail('unexpected provider call') });
     assert.deepEqual(config.aiPreview, { provider, egress });
+    assert.equal(Boolean(config.structuredTools), local);
     assert.equal(config.allowMessage(fictionalPrompt), local ? fictionalPrompt : undefined);
     assert.equal(config.allowMessage(variant), local ? variant : 'What are the clinic hours?');
   }

@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { loadStaffConfig } from '../server/auth/config.mjs';
 import { openStore } from '../server/data.mjs';
 import { createApp } from '../server/http.mjs';
+import { loadTrustedProxy } from '../server/trusted-proxy.mjs';
 import { fictionalDirectory } from '../tests/fixtures/staff-directory.mjs';
 
 const host = '127.0.0.1';
@@ -49,9 +50,15 @@ test('staff reads its configured clinic, protects a changed visit and saves a ca
   const clinicName = 'TLS Fictional Clinic';
   writeFileSync(clinicsFile, JSON.stringify({ 'synthetic-clinic': fictionalDirectory(clinicName) }), { mode: 0o600 });
 
+  const proxyToken = randomBytes(32).toString('hex');
   let apiPort;
   const tls = createServer({ key: readFileSync(privateKey), cert: readFileSync(certificate) }, (incoming, outgoing) => {
-    const upstream = request({ hostname: host, port: apiPort, method: incoming.method, path: incoming.url, headers: incoming.headers }, (reply) => {
+    const headers = {
+      ...incoming.headers,
+      'x-medicall-client-ip': incoming.socket.remoteAddress,
+      'x-medicall-proxy-token': proxyToken,
+    };
+    const upstream = request({ hostname: host, port: apiPort, method: incoming.method, path: incoming.url, headers }, (reply) => {
       outgoing.writeHead(reply.statusCode, reply.headers);
       reply.pipe(outgoing);
     });
@@ -63,11 +70,18 @@ test('staff reads its configured clinic, protects a changed visit and saves a ca
   let context;
   try {
     const publicOrigin = `https://${host}:${await listen(tls)}`;
+    const trustedProxy = loadTrustedProxy({ token: proxyToken, host, publicOrigin });
     const staff = loadStaffConfig({ file: accounts, clinicsFile, host, publicOrigin });
     store = openStore(join(temp.path, 'preview.sqlite'), { clinicWorkspaces: true });
     const clinics = store.provisionClinics(staff.workspaceKeys.map((key) => [key, staff.clinicProfiles.get(key)]));
-    server = createApp({ store, publicOrigin, staffAccess: { auth: staff.auth, clinics } });
+    server = createApp({ store, publicOrigin, trustedProxy, staffAccess: { auth: staff.auth, clinics } });
     apiPort = await listen(server);
+
+    const apiOrigin = `http://${host}:${apiPort}`;
+    expect((await fetch(apiOrigin, { redirect: 'manual' })).status).toBe(403);
+    const health = await fetch(`${apiOrigin}/api/health`, { redirect: 'manual' });
+    expect(health.status).toBe(200);
+    expect(await health.json()).toEqual({ status: 'ok' });
 
     context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 375, height: 812 } });
     const page = await context.newPage();

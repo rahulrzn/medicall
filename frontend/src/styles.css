@@ -240,6 +240,7 @@ strong { font-weight: 650; }
   .schedule-record { grid-template-columns: minmax(67px, 0.55fr) minmax(0, 1fr); }
   .schedule-work { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
   .call-summary { display: block; }
+  .settings-details > div { grid-template-columns: minmax(76px, 28%) minmax(0, 1fr); }
   .btn-small { min-height: 36px; }
 }
 

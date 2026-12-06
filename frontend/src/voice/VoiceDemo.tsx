@@ -1,11 +1,13 @@
 import { ArrowRight, Mic, Square, Volume2 } from 'lucide-react';
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
-import type { FormEvent } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { FocusEvent, FormEvent } from 'react';
 import { createBookingManagementApi } from './bookingManagementApi';
 import { createVoiceConversation, DEMO_ALIAS, DEMO_PHONE } from './conversation';
 import type { VoiceSnapshot } from './conversation';
 import { ManageBooking } from './ManageBooking';
 import { useBrowserSpeech } from './useBrowserSpeech';
+import { useLocalPlayback } from './useLocalPlayback';
+import { useLocalSpeech } from './useLocalSpeech';
 import { createVoiceApi } from './voiceApi';
 import { displayDay, istDay } from './voiceInputs';
 import './voice-demo.css';
@@ -68,7 +70,20 @@ function DemoGuide({ snapshot, send: sendMessage, reset: resetConversation }: {
 }) {
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const resumeGuideFocus = useRef(false);
   const step = guideStep(snapshot);
+  const pendingAction = snapshot.pending === 'availability' ? 'Cancel lookup'
+    : snapshot.pending === 'review' ? 'Cancel request' : snapshot.pending === 'assistant' ? 'Stop waiting' : null;
+  const pendingButton = useCallback((button: HTMLButtonElement | null) => {
+    if (button) return () => { resumeGuideFocus.current = button.ownerDocument.activeElement === button; };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (snapshot.pending || !resumeGuideFocus.current) return;
+    resumeGuideFocus.current = false;
+    if (document.activeElement === document.body) (stepHeading.current ?? heading.current)?.focus();
+  }, [snapshot.pending]);
 
   function send(message: string) {
     sendMessage(message);
@@ -93,13 +108,11 @@ function DemoGuide({ snapshot, send: sendMessage, reset: resetConversation }: {
           <p role="status">{snapshot.pending === 'availability' ? 'Checking the demo schedule…'
             : snapshot.pending === 'review' ? 'Preparing the details for review…'
             : snapshot.pending === 'assistant' ? 'Checking your question…' : 'Waiting for the demo server to confirm the save…'}</p>
-          {snapshot.pending === 'availability' && <button type="button" className="medical-voice__link" onClick={() => send('Cancel')}>Cancel lookup</button>}
-          {snapshot.pending === 'review' && <button type="button" className="medical-voice__link" onClick={() => send('Cancel')}>Cancel request</button>}
-          {snapshot.pending === 'assistant' && <button type="button" className="medical-voice__link" onClick={() => send('Cancel')}>Stop waiting</button>}
+          {pendingAction && <button ref={pendingButton} type="button" className="medical-voice__link" onClick={() => send('Cancel')}>{pendingAction}</button>}
         </div>
       ) : step ? (
         <div className="medical-voice__guide-step">
-          <h4>{step.title}</h4>
+          <h4 ref={stepHeading} tabIndex={-1}>{step.title}</h4>
           <p>{step.hint}</p>
           <div className="medical-voice__choices">
             {step.choices.map(({ label, value }) => (
@@ -148,14 +161,23 @@ export function VoiceDemo() {
   const { conversation } = services;
   const snapshot = useSyncExternalStore(conversation.subscribe, conversation.getSnapshot, conversation.getSnapshot);
   const [draft, setDraft] = useState('');
-  const [readAloud, setReadAloud] = useState(false);
+  const [readAloudMode, setReadAloudMode] = useState<string | null>(null);
   const [managingBooking, setManagingBooking] = useState(false);
   const speech = useBrowserSpeech();
-  const { speak } = speech;
+  const localSpeech = useLocalSpeech(snapshot.overview?.localSpeechConsentId);
+  const playbackConsent = localSpeech.enabled && snapshot.overview?.localSpeechPlayback ? snapshot.overview.localSpeechConsentId : undefined;
+  const localPlayback = useLocalPlayback(playbackConsent);
+  const playbackMode = localSpeech.enabled ? playbackConsent : 'browser';
+  const readAloud = readAloudMode !== null && readAloudMode === playbackMode;
+  const { speak, available: canPlayLocally } = localPlayback;
+  const speakReply = localSpeech.enabled ? speak : speech.speak;
   const titleId = useId();
   const inputId = useId();
   const speechId = useId();
   const input = useRef<HTMLInputElement>(null);
+  const stopAudioButton = useRef<HTMLButtonElement>(null);
+  const focusedAudioControl = useRef<HTMLButtonElement | null>(null);
+  const readAloudButton = useRef<HTMLButtonElement>(null);
   const manageButton = useRef<HTMLButtonElement>(null);
   const wasManaging = useRef(false);
   const transcript = useRef<HTMLDivElement>(null);
@@ -188,12 +210,27 @@ export function VoiceDemo() {
   useEffect(() => {
     if (!readAloud || latest.speaker !== 'receptionist' || spokenId.current === latest.id) return;
     spokenId.current = latest.id;
-    if (!managingBooking) speak(latest.text);
-  }, [latest, managingBooking, readAloud, speak]);
+    if (!managingBooking && !localSpeech.active) speakReply(latest.text);
+  }, [latest, localSpeech.active, managingBooking, readAloud, speakReply]);
+
+  useEffect(() => {
+    if (localPlayback.failed) setReadAloudMode(null);
+  }, [localPlayback.failed]);
+
+  function stopAudio() {
+    speech.stop();
+    localSpeech.stop();
+    localPlayback.stop();
+  }
+
+  function stopAndMute() {
+    stopAudio();
+    setReadAloudMode(null);
+  }
 
   function send(message: string) {
     if (!message.trim() || stopped) return;
-    speech.stop();
+    stopAudio();
     setDraft('');
     void conversation.send(message);
   }
@@ -205,36 +242,79 @@ export function VoiceDemo() {
   }
 
   function reset() {
-    speech.stop();
+    stopAndMute();
     setDraft('');
     conversation.reset();
+  }
+
+  function playLatestReply() {
+    const reply = [...snapshot.messages].reverse().find(({ speaker }) => speaker === 'receptionist');
+    if (reply) {
+      spokenId.current = reply.id;
+      speakReply(reply.text);
+    }
   }
 
   function toggleReplyAudio() {
     if (readAloud) {
       speech.stopSpeaking();
-      setReadAloud(false);
+      localPlayback.stop();
+      setReadAloudMode(null);
       return;
     }
-    speech.stop();
-    setReadAloud(true);
-    const reply = [...snapshot.messages].reverse().find(({ speaker }) => speaker === 'receptionist');
-    if (reply) {
-      spokenId.current = reply.id;
-      speak(reply.text);
-    }
+    if (!playbackMode) return;
+    stopAudio();
+    setReadAloudMode(playbackMode);
+    playLatestReply();
   }
 
   function startMicrophone() {
-    speech.listen((text) => {
+    function addToDraft(text: string) {
       setDraft((current) => [current.trimEnd(), text].filter(Boolean).join(' ').slice(0, 500));
       input.current?.focus();
-    });
+    }
+
+    if (!localSpeech.enabled) {
+      speech.listen(addToDraft);
+      return;
+    }
+    if (localSpeech.phase === 'recording') {
+      localSpeech.finish();
+      return;
+    }
+    speech.stop();
+    localPlayback.stop();
+    void localSpeech.start(addToDraft);
   }
 
-  const microphoneLabel = speech.capturePhase === 'requesting' ? 'Requesting microphone'
+  const microphoneLabel = localSpeech.enabled ? {
+    idle: 'Record locally', requesting: 'Preparing microphone', recording: 'Finish recording',
+    finishing: 'Finishing recording', transcribing: 'Transcribing',
+  }[localSpeech.phase] : speech.capturePhase === 'requesting' ? 'Requesting microphone'
     : speech.capturePhase === 'listening' ? 'Listening'
       : speech.capturePhase === 'processing' ? 'Processing speech' : 'Start microphone';
+  const microphoneDisabled = stopped || (localSpeech.enabled
+    ? speech.capturing || (localSpeech.active && localSpeech.phase !== 'recording')
+    : !speech.canListen || speech.capturing);
+  const audioActive = readAloud || speech.capturing || speech.playing || localSpeech.active || localPlayback.active;
+
+  useLayoutEffect(() => {
+    const control = focusedAudioControl.current;
+    if (!control?.disabled) return;
+    focusedAudioControl.current = null;
+    const { activeElement, body } = control.ownerDocument;
+    if (activeElement !== control && activeElement !== body) return;
+    const next = control !== stopAudioButton.current && audioActive ? stopAudioButton.current : input.current;
+    next?.focus();
+  }, [audioActive, microphoneDisabled]);
+
+  function rememberAudioFocus(event: FocusEvent<HTMLButtonElement>) {
+    focusedAudioControl.current = event.currentTarget;
+  }
+
+  function forgetAudioFocus(event: FocusEvent<HTMLButtonElement>) {
+    if (!event.currentTarget.disabled && focusedAudioControl.current === event.currentTarget) focusedAudioControl.current = null;
+  }
 
   return (
     <section className="medical-voice" aria-labelledby={titleId}>
@@ -284,19 +364,41 @@ export function VoiceDemo() {
                 <span>{localPreview ? 'Try AI with fictional prompts.' : 'Try AI on the example prompts.'} {previewDisclosure}</span>
               </label>
             )}
-            <p className="medical-voice__audio-note">Your browser vendor may process microphone audio.</p>
+            {localSpeech.available && (
+              <>
+                <label className="medical-voice__ai-option">
+                  <input type="checkbox" checked={localSpeech.enabled} disabled={stopped || speech.capturing || localSpeech.active}
+                    onChange={(event) => { stopAndMute(); localSpeech.optIn(event.target.checked); }} aria-describedby={`${speechId}-privacy`} />
+                  <span>Use local English transcription</span>
+                </label>
+                <p className="medical-voice__audio-note" id={`${speechId}-privacy`}>Audio stays on this computer and is transcribed after you finish. Record fictional examples only.</p>
+              </>
+            )}
+            {!localSpeech.enabled && <p className="medical-voice__audio-note">Your browser vendor may process microphone audio.</p>}
+            {localSpeech.enabled && <p className="medical-voice__audio-note">{canPlayLocally
+              ? 'Read-aloud uses a local English voice. Reply text and audio stay on this computer.'
+              : 'Local read-aloud is unavailable. You can read replies in the conversation.'}</p>}
             <div className="medical-voice__audio" role="group" aria-label="Voice controls">
-              <button type="button" onClick={startMicrophone} disabled={!speech.canListen || speech.capturing || stopped}>
+              <button type="button" onClick={startMicrophone} disabled={microphoneDisabled} onFocus={rememberAudioFocus} onBlur={forgetAudioFocus}>
                 <Mic size={17} aria-hidden="true" /> {microphoneLabel}
               </button>
-              <button type="button" aria-pressed={readAloud} onClick={toggleReplyAudio} disabled={!speech.canSpeak || speech.capturing}>
-                <Volume2 size={17} aria-hidden="true" /> Read replies aloud
-              </button>
-              <button type="button" onClick={speech.stop} disabled={!speech.capturing && !speech.playing}>
+              {!localSpeech.active && <button ref={readAloudButton} type="button" aria-pressed={readAloud} onClick={toggleReplyAudio}
+                disabled={!(localSpeech.enabled ? canPlayLocally : speech.canSpeak) || speech.capturing}>
+                <Volume2 size={17} aria-hidden="true" /> {localSpeech.enabled ? 'Read replies aloud locally' : 'Read replies aloud'}
+              </button>}
+              {localSpeech.enabled && readAloud && !localSpeech.active && (localPlayback.needsGesture || localPlayback.busy) && (
+                <button type="button" onClick={() => {
+                  readAloudButton.current?.focus();
+                  if (localPlayback.needsGesture) localPlayback.play();
+                  else playLatestReply();
+                }}>{localPlayback.needsGesture ? 'Play reply' : 'Retry reply audio'}</button>
+              )}
+              <button ref={stopAudioButton} type="button" onClick={stopAndMute} disabled={!audioActive} onFocus={rememberAudioFocus} onBlur={forgetAudioFocus}>
                 <Square size={14} aria-hidden="true" /> Stop audio
               </button>
             </div>
-            <p className="medical-voice__speech-status" id={speechId} role="status">{stopped ? 'This demo conversation ended.' : speech.status}</p>
+            <p className="medical-voice__speech-status" id={speechId} role="status">{(localSpeech.enabled && localPlayback.status) ||
+              (stopped ? 'This demo conversation ended.' : localSpeech.enabled ? localSpeech.status : speech.status)}</p>
             <form className="medical-voice__form" onSubmit={submit}>
               <label htmlFor={inputId}>Your message</label>
               <div className="medical-voice__compose">
@@ -311,7 +413,7 @@ export function VoiceDemo() {
         <div className="medical-voice__guide-column">
           <DemoGuide snapshot={snapshot} send={send} reset={reset} />
           <button ref={manageButton} className="btn btn-secondary" type="button" disabled={saving || stopped || snapshot.directory !== 'ready'} onClick={() => {
-            speech.stop();
+            stopAudio();
             setManagingBooking(true);
           }}>Manage demo booking</button>
         </div>
@@ -321,11 +423,11 @@ export function VoiceDemo() {
       <div className="medical-voice__privacy">
         <div>
           <h3>Privacy</h3>
-          <p><strong>Synthetic data only.</strong> Don’t share real names, phone numbers or health details. Guided mode sends demo records and outcome metadata, not recordings or conversation text.{aiPreview && ` In the optional AI preview, only messages you submit at the start of a request go to the app server. ${previewDisclosure}`}</p>
+          <p><strong>Synthetic data only.</strong> Don’t share real names, phone numbers or health details. Guided mode sends demo records and outcome metadata, not recordings or conversation text.{localSpeech.available && ' The optional local speech preview sends recordings for transcription and, if enabled, receptionist replies for read-aloud to the local demo server.'}{aiPreview && ` In the optional AI preview, only messages you submit at the start of a request go to the app server. ${previewDisclosure}`}</p>
         </div>
         <div>
           <h3>Speech and safety</h3>
-          <p>Guided replies work without AI. Speech uses English (India) when supported; Tamil is unvalidated. Use the English text fallback or guide.</p>
+          <p>Guided replies work without AI. Browser speech uses English (India) when supported; Tamil is unvalidated. Use the English text fallback or guide.</p>
           <p>For an emergency, contact your local emergency services. Don’t wait for this demo.</p>
         </div>
       </div>

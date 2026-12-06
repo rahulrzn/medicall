@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend ./frontend
+COPY server/ai/urgent-intent.mjs ./server/ai/urgent-intent.mjs
 COPY vite.config.ts tsconfig.json ./
 RUN npm run build
 

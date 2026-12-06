@@ -161,14 +161,14 @@ test('rejects malformed or oversized requests and unexposed languages without fe
     calls += 1;
     return new Response(output, { headers: { 'Content-Type': 'audio/wav' } });
   } });
-  for (const input of [{ language: 'hi' }, { language: undefined }, { language: 'en&extra=true' }, { signal: {} }]) {
+  for (const input of [{ language: 'fr' }, { language: undefined }, { language: 'en&extra=true' }, { signal: {} }]) {
     await assert.rejects(transcribe(provider, input), { code: 'LOCAL_SPEECH_INVALID_REQUEST' });
   }
   for (const audio of [[], Buffer.alloc(24), Buffer.alloc(1_000_001), makeWav({ rate: 8_000 }),
     makeWav().subarray(0, 50), makeWav({ pcm: Buffer.alloc(30 * 16_000 * 2 + 2) })]) {
     await assert.rejects(transcribe(provider, { audio }), { code: 'LOCAL_SPEECH_INVALID_AUDIO' });
   }
-  for (const input of [{ language: 'ta' }, { language: undefined }, { text: '\u0085' }, { text: '\u0000x' },
+  for (const input of [{ language: 'fr' }, { language: undefined }, { text: '\u0085' }, { text: '\u0000x' },
     { text: '\ud800' }, { text: '\u{1f642}'.repeat(501) }, { text: false }]) {
     await assert.rejects(synthesize(provider, input), { code: 'LOCAL_SPEECH_INVALID_REQUEST' });
   }

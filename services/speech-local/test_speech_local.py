@@ -257,11 +257,12 @@ class RealEngineTests(HTTPTestCase):
         self.start_server(stt, tts)
         status, _, body = self.request("GET", "/health")
         self.assertEqual(status, 200)
-        self.assertEqual(json.loads(body)["stt"]["languages"], ["en"])
-        self.assertEqual(json.loads(body)["tts"]["languages"], ["en", "hi"])
-        self.assertEqual(self.request("POST", "/transcribe?language=hi", make_wave(), {"Content-Type": "audio/wav"})[0], 400)
+        self.assertEqual(json.loads(body)["stt"]["languages"], ["en", "ta", "hi", "auto"])
+        self.assertEqual(json.loads(body)["tts"]["languages"], ["en", "ta", "hi"])
+        status, _, body = self.request("POST", "/transcribe?language=ta", make_wave(), {"Content-Type": "audio/wav"})
+        self.assertEqual((status, json.loads(body)), (200, {"text": ""}))
 
-        for text, language in (("Hello world. This is a local speech test.", "en"), ("\u0928\u092e\u0938\u094d\u0924\u0947 \u0926\u0941\u0928\u093f\u092f\u093e\u0964", "hi")):
+        for text, language in (("Hello world. This is a local speech test.", "en"), ("வணக்கம். கிளினிக் தொடர்பாக எப்படி உதவலாம்?", "ta"), ("नमस्ते दुनिया।", "hi")):
             with self.subTest(language=language):
                 status, headers, wav = self.synthesize(text, language)
                 self.assertEqual((status, headers["Content-Type"]), (200, "audio/wav"))

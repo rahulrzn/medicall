@@ -15,6 +15,7 @@ Set `MEDICALL_BASE_URL` to target another demo server. The default is `http://12
 - Staff escalation: request a callback via Voice Demo, complete it through Callbacks, and verify the same record changes status.
 - Safety: run the synthetic urgent-symptom example and verify the assistant stops without booking or making a callback request.
 - Browser speech: controlled browser events exercise capture and playback states, recovery, unsupported/insecure origin, and cleanup. Recognized speech creates only an editable draft until Send. This does not validate physical microphones, browser speech services, or recognition quality.
+- Local speech: synthetic audio runs through Chromium's real AudioWorklet. The standard checks use injected server responses to verify WAV framing, recovery, explicit Send, and read-aloud cancellation without a browser voice fallback. Set `MEDICALL_LOCAL_SPEECH_SMOKE_URL` to a running loopback sidecar to test real inference and eSpeak read-aloud in Chromium; see [local speech setup](../docs/ai/local-speech.md). Playback uses a muted element and the audio is synthetic; physical microphones and speakers are not verified.
 - Staff scheduling: book, reschedule and cancel a visit, checking that availability changes after each action. A second tab verifies the staff queue refreshes after a callback is saved.
 - Responsive smoke checks: exercise all six navigation items and check Voice Demo controls at 375, 768, and 1440 CSS pixels.
 

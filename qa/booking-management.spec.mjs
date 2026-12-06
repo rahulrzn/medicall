@@ -20,18 +20,29 @@ test('a caller can privately review, retry, move and cancel a real demo booking'
   const transcript = page.getByRole('log', { name: /demo conversation/i });
   await sendVoice(page, `My booking code is ${code}`, /enter booking codes only/i);
   await expect(transcript).not.toContainText(code);
+  let bookingLookups = 0;
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/receptionist/bookings/lookup') bookingLookups += 1;
+  });
   await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(codeLabel).toHaveCount(0);
+  await sendVoice(page, 'Can you tell me what time my booking is?', /manage demo booking.*enter your code from this browser/i);
+  await expect(transcript).not.toContainText(time);
+  await expect(transcript).not.toContainText(code);
   await expect(codeLabel).toHaveCount(0);
 
   const manage = page.getByRole('button', { name: 'Manage demo booking' });
   const dialog = page.getByRole('dialog', { name: 'Manage demo booking' });
   const appointment = async () => (await overview(page)).appointments.find((item) => item.patientName === patientName);
+  await expect(dialog).toHaveCount(0);
   await manage.click();
   await expect(dialog.getByRole('heading', { name: 'Manage demo booking' })).toBeFocused();
   await expect(dialog.getByLabel('Booking code')).toHaveAttribute('type', 'password');
   await dialog.getByLabel('Booking code').fill(code);
+  expect(bookingLookups, 'No booking lookup runs before the code is submitted').toBe(0);
   await dialog.getByRole('button', { name: 'Find booking' }).click();
   await expect(dialog).toContainText(`${time} IST`);
+  expect(bookingLookups).toBe(1);
   await expect(dialog).not.toContainText(patientName);
   await dialog.getByRole('button', { name: 'Reschedule' }).click();
   const slot = dialog.getByRole('radio').first();

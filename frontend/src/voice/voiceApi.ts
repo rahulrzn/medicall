@@ -8,6 +8,8 @@ type AiPreview = { consentId: string } & (
 export type Overview = {
   aiAvailable: boolean;
   aiPreview: AiPreview | null;
+  localSpeechConsentId?: string;
+  localSpeechPlayback: boolean;
   clinic: {
     name: string;
     address: string;
@@ -81,9 +83,13 @@ function readOverview(raw: unknown): Overview {
     return [{ id: text(item.id), name: text(item.name), specialty: text(item.specialty) }];
   });
   const aiPreview = raw.aiAvailable === true ? readAiPreview(raw.aiPreview) : null;
+  const speechPreview = record(raw.localSpeechPreview) ? raw.localSpeechPreview : null;
+  const speechConsent = speechPreview?.consentId;
   return {
     aiAvailable: aiPreview !== null,
     aiPreview,
+    localSpeechConsentId: typeof speechConsent === 'string' && uuidV4.test(speechConsent) ? speechConsent : undefined,
+    localSpeechPlayback: speechPreview?.playback === true,
     clinic: {
       name: text(clinic.name), address: text(clinic.address), phone: text(clinic.phone), email: text(clinic.email),
       hours: clinic.hours, appointmentPolicy: text(clinic.appointmentPolicy), faqs,
@@ -102,12 +108,12 @@ function receipt(raw: unknown): { id: string; bookingCode: string | null } {
 }
 
 export function createVoiceRequest(fetcher: typeof fetch = (url, options) => globalThis.fetch(url, options)) {
-  return async (path: string, payload?: object, signal?: AbortSignal): Promise<unknown> => {
+  return async (path: string, payload?: object, signal?: AbortSignal, deadlineMs = 12_000): Promise<unknown> => {
     const controller = new AbortController();
     const abort = () => controller.abort();
     if (signal?.aborted) abort();
     else signal?.addEventListener('abort', abort, { once: true });
-    const timer = setTimeout(abort, 12_000);
+    const timer = setTimeout(abort, deadlineMs);
     try {
       const response = await fetcher(path, {
         method: payload ? 'POST' : 'GET',

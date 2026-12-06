@@ -17,7 +17,7 @@ const maxSynthesisTextLength = 500;
 const maxSynthesisRate = 48_000;
 const maxSynthesisResponseBytes = 44 + maxAudioSeconds * maxSynthesisRate * sampleBytes;
 const maxTranscriptBytes = 64 * 1024;
-const transcribePath = '/transcribe?language=en';
+export const speechLanguages = Object.freeze(['en', 'ta', 'hi']);
 const unsupportedTextControls = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/u;
 
 const errors = {
@@ -73,10 +73,13 @@ function isPcmWave(wav, expectedRate) {
   return offset === wav.length && dataBytes !== 0;
 }
 
-function directFetch(url, { method, headers, body, signal }) {
+export function directLoopbackFetch(url, { method, headers, body, signal }) {
+  const target = new URL(url);
+  if (target.protocol !== 'http:' || !['127.0.0.1', '[::1]'].includes(target.hostname)) throw new Error('Local HTTP only.');
   return new Promise((resolve, reject) => {
-    const request = httpRequest(url, { method, headers, signal, agent: false }, (incoming) => {
+    const request = httpRequest(target, { method, headers, signal, agent: false }, (incoming) => {
       resolve({
+        ok: incoming.statusCode >= 200 && incoming.statusCode < 300,
         status: incoming.statusCode,
         headers: { get: (name) => incoming.headersDistinct[name]?.join(', ') ?? null },
         body: Readable.toWeb(incoming, { strategy: { highWaterMark: 0 } }),
@@ -126,7 +129,7 @@ async function readResponse(response, type, limit, signal) {
 
 export function createLocalSpeechProvider(options = {}) {
   if (!isRecord(options)) throw new LocalSpeechError('LOCAL_SPEECH_INVALID_CONFIG');
-  const { baseUrl = defaultBaseUrl, fetchImpl = directFetch, timeoutMs = defaultTimeoutMs } = options;
+  const { baseUrl = defaultBaseUrl, fetchImpl = directLoopbackFetch, timeoutMs = defaultTimeoutMs } = options;
   const origin = typeof baseUrl === 'string' && loopbackOrigin.exec(baseUrl);
   if (!origin || origin[0] !== baseUrl || Number(origin[1] ?? 80) > 65535 || typeof fetchImpl !== 'function'
     || !Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > maxTimeoutMs) {
@@ -181,16 +184,16 @@ export function createLocalSpeechProvider(options = {}) {
     async transcribe(input) {
       if (!isRecord(input)) throw new LocalSpeechError('LOCAL_SPEECH_INVALID_REQUEST');
       const { audio, language, signal } = input;
-      if (language !== 'en' || !validSignal(signal)) throw new LocalSpeechError('LOCAL_SPEECH_INVALID_REQUEST');
+      if ((language !== 'auto' && !speechLanguages.includes(language)) || !validSignal(signal)) throw new LocalSpeechError('LOCAL_SPEECH_INVALID_REQUEST');
       if (!(audio instanceof Uint8Array) || audio.byteLength > maxAudioBytes) throw new LocalSpeechError('LOCAL_SPEECH_INVALID_AUDIO');
       const wav = Buffer.from(audio);
       if (!isPcmWave(wav, 16_000)) throw new LocalSpeechError('LOCAL_SPEECH_INVALID_AUDIO');
-      return post(transcribePath, wav, signal);
+      return post(`/transcribe?language=${language}`, wav, signal);
     },
     async synthesize(input) {
       if (!isRecord(input)) throw new LocalSpeechError('LOCAL_SPEECH_INVALID_REQUEST');
       const { text, language, signal } = input;
-      if ((language !== 'en' && language !== 'hi') || !validSignal(signal) || typeof text !== 'string'
+      if (!speechLanguages.includes(language) || !validSignal(signal) || typeof text !== 'string'
         || text.length > 2 * maxSynthesisTextLength || [...text].length > maxSynthesisTextLength || /^\p{White_Space}*$/u.test(text)
         || !text.isWellFormed() || unsupportedTextControls.test(text)) throw new LocalSpeechError('LOCAL_SPEECH_INVALID_REQUEST');
       const body = Buffer.from(JSON.stringify({ text, language }));

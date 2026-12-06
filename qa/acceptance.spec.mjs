@@ -121,8 +121,8 @@ test('a voice booking persists the selected IST slot and appears in staff views'
 
   await openSection(page, 'Call History');
   const call = recordFor(page, patientName);
-  await expect(call.getByText(/^booking$/i)).toBeVisible();
-  await expect(call.getByText(/^(?:appointment )?booked$/i)).toBeVisible();
+  await expect(call.getByText('Appointment booking', { exact: true })).toBeVisible();
+  await expect(call.getByText('Appointment booked', { exact: true })).toBeVisible();
 });
 
 test('a staff request discloses no live handoff and can be marked complete', async ({ page }) => {

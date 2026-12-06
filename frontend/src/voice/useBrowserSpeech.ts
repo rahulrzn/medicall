@@ -198,5 +198,6 @@ export function useBrowserSpeech() {
   const status = playbackState.status || captureState.status || unavailable || (!canSpeak
     ? 'Reply audio is unavailable; all replies are shown in text.' : 'Press the microphone once per message, or type below.');
 
-  return { canListen, canSpeak, capturing, playing, capturePhase: captureState.phase, status, listen, speak, stop, stopSpeaking };
+  return { canListen, canSpeak, capturing, playing, capturePhase: captureState.phase, playbackStatus: playbackState.status,
+    status, listen, speak, stop, stopSpeaking };
 }

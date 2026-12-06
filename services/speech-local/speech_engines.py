@@ -16,7 +16,7 @@ MAX_TTS_WAV_BYTES = 44 + MAX_TTS_AUDIO_SECONDS * 48_000 * 2
 
 
 class FasterWhisper:
-    languages = ("en",)
+    languages = ("en", "ta", "hi", "auto")
 
     def __init__(self, checkpoint, threads):
         checkpoint = checkpoint.resolve()
@@ -41,14 +41,17 @@ class FasterWhisper:
                                       num_workers=1, local_files_only=True)
         except Exception as error:
             raise RuntimeError("could not load the local Whisper checkpoint in CPU int8 mode") from error
-        if "en" not in self.model.supported_languages:
-            raise ValueError("the local checkpoint must support English")
+        if not set(self.languages[:-1]).issubset(self.model.supported_languages):
+            raise ValueError("provide a multilingual Whisper checkpoint, not an English-only model")
 
     def transcribe(self, pcm, language):
         samples = self.numpy.frombuffer(pcm, dtype="<i2").astype(self.numpy.float32) / 32768.0
-        segments, _ = self.model.transcribe(samples, language=language, task="transcribe", beam_size=1,
+        if not samples.size or self.numpy.max(self.numpy.abs(samples)) < 0.002:
+            return ""
+        auto = language == "auto"
+        segments, _ = self.model.transcribe(samples, language=None if auto else language, task="transcribe", beam_size=1,
                                             temperature=0.0, condition_on_previous_text=False,
-                                            max_new_tokens=256, vad_filter=False, without_timestamps=True)
+                                            max_new_tokens=256, multilingual=auto, vad_filter=True, without_timestamps=True)
         return "".join(segment.text for segment in segments).strip()
 
 
@@ -70,7 +73,7 @@ def complete_espeak_wave(wav):
 
 
 class EspeakNG:
-    languages = ("en", "hi")
+    languages = ("en", "ta", "hi")
 
     def __init__(self, executable):
         found = shutil.which(executable)
@@ -81,10 +84,10 @@ class EspeakNG:
         if (program.parent / "espeak-ng-data").is_dir():
             self.command.append(f"--path={program.parent}")
         try:
-            for text, language in (("Hello", "en"), ("\u0928\u092e\u0938\u094d\u0924\u0947", "hi")):
+            for text, language in (("Hello", "en"), ("வணக்கம்", "ta"), ("नमस्ते", "hi")):
                 self.synthesize(text, language)
         except (OSError, ValueError, RuntimeError) as error:
-            raise RuntimeError("eSpeak NG failed its startup synthesis probes (en and hi)") from error
+            raise RuntimeError("eSpeak NG failed its startup synthesis probes (en, ta, hi)") from error
 
     def synthesize(self, text, language):
         command = [*self.command, "-b", "1", "-v", language, "--stdin", "--stdout"]

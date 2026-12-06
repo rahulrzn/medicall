@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { mkdirSync, mkdtempDisposableSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { createApp } from '../server/http.mjs';
 import { openStore } from '../server/data.mjs';
@@ -65,6 +68,21 @@ test('HTTP only accepts same-origin browser requests to session APIs', async (co
   const denied = await request('/api/overview', { cookie, fetchSite: 'same-site' });
   assert.equal(denied.status, 403);
   assert.equal((await denied.json()).code, 'origin_denied');
+});
+
+test('the static server never serves a link to a file outside its public assets', { skip: process.platform === 'win32' }, async (context) => {
+  using temp = mkdtempDisposableSync(join(tmpdir(), 'medicall-static-'));
+  const dist = join(temp.path, 'web');
+  mkdirSync(dist);
+  const privateFile = join(temp.path, 'private.ndjson');
+  writeFileSync(privateFile, 'Private synthetic test data.');
+  writeFileSync(join(dist, 'index.html'), 'Public UI');
+  symlinkSync(privateFile, join(dist, 'unexpected.js'));
+  const request = await fixture(context, { dist });
+  assert.equal(await (await request('/')).text(), 'Public UI');
+  const denied = await request('/unexpected.js');
+  assert.equal(denied.status, 404);
+  assert.equal((await denied.json()).code, 'not_found');
 });
 
 const demoTurn = {

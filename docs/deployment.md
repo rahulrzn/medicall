@@ -1,5 +1,7 @@
 # Deployment and telephony notes
 
+Start with the [deployment guide](deployment/deployment-guide.md) and [release readiness checklist](deployment/production-checklist.md) to separate local, hosted demo, and clinical checks.
+
 ## Verified local target
 
 The Docker image builds the React app, serves it with Node as a non-root user, and keeps SQLite in a persistent named volume. Local Compose starts on `127.0.0.1:8080`. It is not a public URL. No external host, telephony account, paid resources, repository publication, or video upload was provisioned for this build.
@@ -43,6 +45,8 @@ HTTPS allows microphone permission requests, but browser support, device permiss
 On an approved host with durable storage, mount a writable directory for `DB_PATH`, bind `HOST=0.0.0.0` on the assigned `PORT`, and set `PUBLIC_ORIGIN` to the exact external HTTPS origin. The proxy must not cache API responses. Durable storage alone does not make this prototype fit for real records; clinical operation needs formal privacy and security review, strict authenticated access, retention and incident handling, and tested human fallback.
 
 See [local monitoring and staff activity](deployment/monitoring.md) for the health probe and redacted event format, and [SQLite recovery](deployment/recovery.md) to rehearse on a disposable synthetic copy before approving a cutover.
+
+For a separately operated fictional preview with a colocated HTTPS reverse proxy, see [trusted proxy setup](deployment/trusted-proxy.md). Do not enable it on the Render Blueprint or on a backend listening on `0.0.0.0`.
 
 ## Why browser voice for the MVP
 

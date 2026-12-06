@@ -7,7 +7,11 @@ The staff preview is **off by default**. The public Docker demo still starts wit
 1. Build with `npm ci` and `npm run build`. Choose a disposable SQLite path via `DB_PATH` instead of pointing at any existing clinic database.
 2. Place a JSON **array** containing the account objects below in an owner-readable file outside the repository. Set `MEDICALL_STAFF_ACCOUNTS_FILE` to that file's absolute path. No account or password is built in.
 3. Set `HOST=127.0.0.1` (`::1` is also accepted) and `PUBLIC_ORIGIN` to the exact HTTPS origin, without a trailing slash. Run `npm start` behind a same-host HTTPS reverse proxy. Preserve the browser's `Origin`; never expose the plain HTTP Node listener or log credentials, cookies, request bodies, or record payloads at the proxy.
-4. Open `/#staff` on the HTTPS origin. Do not sign in through the HTTP backend port. To disable the preview, unset both `MEDICALL_STAFF_ACCOUNTS_FILE` and `MEDICALL_STAFF_CLINICS_FILE`, then restart.
+4. Open `/#staff` on the HTTPS origin. Do not sign in through the HTTP backend port. To disable the preview, unset `MEDICALL_STAFF_ACCOUNTS_FILE`, `MEDICALL_STAFF_CLINICS_FILE`, and `MEDICALL_STAFF_AUDIT_FILE`, then restart.
+
+For an optional local audit file that survives restart, see [staff audit monitoring](../deployment/monitoring.md). The setup is still for fictional records only.
+
+For independent login rate limits behind one trusted same-host proxy, see [trusted proxy setup](../deployment/trusted-proxy.md). The proxy credential does not grant staff access.
 
 Enabling the preview adds an opt-in SQLite v3 workspace discriminator. Existing browser workspaces remain demo workspaces, and no demo records are promoted to a clinic. New configured clinic scopes start empty and survive restart and demo expiry. Account configuration changes take effect on restart; removing a login does not delete its clinic's records. Back up a v3 database with the explicit `--version 3` recovery flag, and do not relabel a database to downgrade it.
 

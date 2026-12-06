@@ -6,7 +6,7 @@ import { BrandMark, ErrorBox, Loading, PageHeader } from './ui';
 import { Workspace } from './Workspace';
 import type { LoadState } from './Workspace';
 
-const VoiceDemo = lazy(() => import('./voice/VoiceDemo').then(({ VoiceDemo }) => ({ default: VoiceDemo })));
+const LocalVoice = lazy(() => import('./voice/LocalVoice'));
 const StaffPreview = lazy(() => import('./StaffPreview'));
 
 const routes = [
@@ -15,7 +15,7 @@ const routes = [
   { hash: '#calls', label: 'Call History', description: 'Review what callers needed and how the receptionist responded.' },
   { hash: '#callbacks', label: 'Callbacks', description: 'Follow up on requests handed back to the front desk.' },
   { hash: '#settings', label: 'Clinic Settings', description: 'Read-only clinic information used by the receptionist.' },
-  { hash: '#demo', label: 'Voice Demo', description: 'Rehearse a call with the browser-based receptionist.' },
+  { hash: '#voice', label: 'Voice receptionist', description: 'Ask about the clinic, find an opening, or review a booking using local AI.' },
 ] as const;
 
 type Route = typeof routes[number];
@@ -37,14 +37,14 @@ function Navigation({ route }: { route: Route }) {
         <p className="clinic-context"><span>Marina Dental Studio</span><span>Chennai, India</span></p>
         <div className="masthead-tools">
           <span className="workspace-mode">Demo workspace</span>
-          <a className="voice-nav-link" href="#demo" aria-current={route.hash === '#demo' ? 'page' : undefined}>
-            <Phone size={15} strokeWidth={1.65} aria-hidden="true" />Voice Demo
+          <a className="voice-nav-link" href="#voice" aria-current={route.hash === '#voice' ? 'page' : undefined}>
+            <Phone size={15} strokeWidth={1.65} aria-hidden="true" />Voice receptionist
           </a>
         </div>
       </div>
       <div className="masthead-rule">
         <nav className="workspace-frame primary-nav" aria-label="Main navigation">
-          {routes.filter(({ hash }) => hash !== '#demo').map(({ hash, label }) => (
+          {routes.filter(({ hash }) => hash !== '#voice').map(({ hash, label }) => (
             <a key={hash} href={hash} aria-current={route.hash === hash ? 'page' : undefined}>{label}</a>
           ))}
         </nav>
@@ -61,7 +61,7 @@ class VoiceErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
   }
 
   render() {
-    return this.state.failed ? <ErrorBox message="The voice demo could not load. Reload the page to try again." retry={() => window.location.reload()} /> : this.props.children;
+    return this.state.failed ? <ErrorBox message="The voice receptionist could not load. Reload the page to try again." retry={() => window.location.reload()} /> : this.props.children;
   }
 }
 
@@ -101,7 +101,7 @@ function DemoApp({ hash }: { hash: string }) {
               setSession({ status: 'loading' });
               setAttempt((current) => current + 1);
             }} /></>
-              : route.hash === '#demo' ? <><PageHeader title={route.label} description={route.description} /><VoiceErrorBoundary><Suspense fallback={<Loading>Loading the voice demo…</Loading>}><VoiceDemo /></Suspense></VoiceErrorBoundary></>
+              : route.hash === '#voice' ? <><PageHeader title={route.label} description={route.description} /><VoiceErrorBoundary><Suspense fallback={<Loading>Loading the voice receptionist…</Loading>}><LocalVoice /></Suspense></VoiceErrorBoundary></>
                 : <Workspace route={route} openBooking={openBooking} />}
       </main>
       <footer className="workspace-frame workspace-footer">

@@ -7,12 +7,27 @@ import { demoPhone } from './appointments';
 import { compareAppointments, formatDate, formatDuration, formatMonth, formatTimestamp, humanize, newestFirst } from './dates';
 import { EmptyState, ErrorBox, PanelHeader, Status, TextLink } from './ui';
 
+const callIntentLabels = new Map([
+  ['faq', 'Clinic question'],
+  ['staff', 'Staff request'],
+  ['booking', 'Appointment booking'],
+  ['availability', 'Appointment availability'],
+]);
+
+const callOutcomeLabels = new Map([
+  ['faq_answered', 'Clinic question answered'],
+  ['booked', 'Appointment booked'],
+  ['availability_provided', 'Availability shared'],
+  ['callback_queued', 'Callback queued'],
+  ['safety_redirect', 'Directed to urgent help'],
+]);
+
 function ReceptionStation() {
   return (
     <section className="reception-station" aria-labelledby="reception-title">
       <h2 id="reception-title">Voice receptionist</h2>
       <p className="reception-copy">Try a clinic question, booking or callback by speaking or typing. This demo does not connect to a phone line.</p>
-      <a href="#demo" className="btn btn-primary">Open Voice Demo <ArrowRight size={16} aria-hidden="true" /></a>
+      <a href="#voice" className="btn btn-primary">Open voice receptionist <ArrowRight size={16} aria-hidden="true" /></a>
     </section>
   );
 }
@@ -75,7 +90,7 @@ export function Dashboard({ overview, date, time, staffPreview = false }: { over
           {latestCalls.length ? <ul className="data-list">
             {latestCalls.map((call) => <li className="preview-row" key={call.id}>
               <span className="row-text"><strong>{call.callerName || 'Unknown caller'}</strong>
-                <small>{humanize(call.intent)} · <time dateTime={call.createdAt}>{formatTimestamp(call.createdAt)}</time></small>
+                <small>{callIntentLabels.get(call.intent) ?? humanize(call.intent)} · <time dateTime={call.createdAt}>{formatTimestamp(call.createdAt)}</time></small>
               </span>
               <Status value={call.status} />
             </li>)}
@@ -92,7 +107,7 @@ export function CallHistory({ calls, callbacks, staffPreview = false }: { calls:
     <section className="panel">
       <PanelHeader title="Call log" description={`${calls.length} ${calls.length === 1 ? 'call' : 'calls'} recorded · Newest first`} />
       {calls.length === 0 ? <EmptyState icon={Phone} title="No calls recorded" text={staffPreview ? 'No calls have been recorded in this preview workspace.' : 'Try the voice demo and return here to review the call.'}>
-        {staffPreview ? null : <TextLink href="#demo">Open Voice Demo</TextLink>}
+        {staffPreview ? null : <TextLink href="#voice">Open voice receptionist</TextLink>}
       </EmptyState> : (
         <>
         <div className="ledger-columns call-columns" aria-hidden="true"><span>Caller</span><span>Intent and outcome</span><span>Status</span><span>Logged at (IST)</span></div>
@@ -102,8 +117,8 @@ export function CallHistory({ calls, callbacks, staffPreview = false }: { calls:
               <div className="call-columns ledger-row">
                 <div className="row-text"><h3>{call.callerName || 'Unknown caller'}</h3><p className="numeric">{call.phone || 'Phone not recorded'}</p></div>
                 <dl className="row-text">
-                  <div><dt className="sr-only">Intent</dt><dd>{humanize(call.intent)}</dd></div>
-                  <div><dt className="sr-only">Outcome</dt><dd>{call.outcome ? (call.outcome.includes('_') && !call.outcome.includes(' ') ? humanize(call.outcome) : call.outcome) : 'Not recorded'}</dd></div>
+                  <div><dt className="sr-only">Intent</dt><dd>{callIntentLabels.get(call.intent) ?? humanize(call.intent)}</dd></div>
+                  <div><dt className="sr-only">Outcome</dt><dd>{callOutcomeLabels.get(call.outcome) ?? (call.outcome ? (call.outcome.includes('_') && !call.outcome.includes(' ') ? humanize(call.outcome) : call.outcome) : 'Not recorded')}</dd></div>
                 </dl>
                 <Status value={call.status} />
                 <div className="record-meta"><time dateTime={call.createdAt}>{formatTimestamp(call.createdAt)}</time><span>{formatDuration(call.durationSeconds)}</span></div>

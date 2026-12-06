@@ -1,10 +1,10 @@
-import { CalendarDays, CheckCircle2, Plus } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { CalendarDays, CheckCircle2 } from 'lucide-react';
+import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import type { FormEvent, Ref } from 'react';
 import { ApiError, errorMessage } from './api';
 import type { Appointment, Doctor, WorkspaceApi } from './api';
 import { compareAppointments, formatDate, formatMonth } from './dates';
-import { EmptyState, ErrorBox, Loading, Modal, PageHeader, PanelHeader, Status } from './ui';
+import { EmptyState, ErrorBox, Loading, Modal, PanelHeader, Status } from './ui';
 
 type SlotResult = { key: string; slots: string[]; error?: string };
 type AppointmentAction = { kind: 'reschedule' | 'cancel'; appointment: Appointment };
@@ -196,7 +196,9 @@ function AppointmentDialog({ api, action, doctors, today, version, onDismiss, on
 
 const allAppointments = { query: '', doctor: 'all', range: 'all', status: 'all' };
 
-export function Appointments({ api, doctors, appointments, today, openBooking, onChange, onRefresh }: {
+export type AppointmentControls = { focusBooking: () => void };
+
+export function Appointments({ api, doctors, appointments, today, openBooking, onChange, onRefresh, ref }: {
   api: AppointmentApi;
   doctors: Doctor[];
   appointments: Appointment[];
@@ -204,6 +206,7 @@ export function Appointments({ api, doctors, appointments, today, openBooking, o
   openBooking: boolean;
   onChange: (appointment: Appointment) => void;
   onRefresh: () => void;
+  ref: Ref<AppointmentControls>;
 }) {
   const [filters, setFilters] = useState(allAppointments);
   const [action, setAction] = useState<AppointmentAction | null>(null);
@@ -229,17 +232,18 @@ export function Appointments({ api, doctors, appointments, today, openBooking, o
 
   const visible = appointments.filter(matches).sort(compareAppointments);
 
-  function focusBooking() {
+  const focusBooking = useCallback(() => {
     bookingPanel.current?.scrollIntoView({ block: 'nearest' });
     if (doctorSelect.current && !doctorSelect.current.disabled) doctorSelect.current.focus({ preventScroll: true });
     else bookingPanel.current?.focus({ preventScroll: true });
-  }
+  }, []);
+  useImperativeHandle(ref, () => ({ focusBooking }), [focusBooking]);
 
   useEffect(() => {
     if (!openBooking) return;
     const frame = requestAnimationFrame(focusBooking);
     return () => cancelAnimationFrame(frame);
-  }, [openBooking]);
+  }, [focusBooking, openBooking]);
 
   function openAction(nextAction: AppointmentAction, button: HTMLButtonElement) {
     trigger.current = button;
@@ -274,7 +278,6 @@ export function Appointments({ api, doctors, appointments, today, openBooking, o
 
   return (
     <>
-      <PageHeader title="Appointments" description="Review the clinic schedule and manage bookings." action={<button className="btn btn-secondary" type="button" onClick={focusBooking}><Plus size={16} aria-hidden="true" />New appointment</button>} />
       <div role="status" className={notice ? 'success-notice' : 'sr-only'}>{notice ? <><CheckCircle2 size={18} aria-hidden="true" /><span>{notice}</span></> : null}</div>
       {showConflict ? <ErrorBox message="This appointment changed. Review the latest schedule before trying again." /> : null}
       <div className="appointments-grid">

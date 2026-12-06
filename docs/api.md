@@ -4,7 +4,7 @@ The built UI and API share an origin. Start with `POST /api/session` using `Cont
 
 | Method and path | Parameters or JSON body | Response |
 | --- | --- | --- |
-| `GET /api/health` | None; no session required | `200 { status }` |
+| `GET /api/health` | None; no session required | `200 { status: "ok" }`; `503 { status: "unavailable" }` if SQLite or the configured staff audit file fails its check |
 | `POST /api/session` | `{}` | `200 { demo: true }` |
 | `GET /api/overview` | None | `200 { clinic, doctors, appointments, calls, callbacks }` |
 | `GET /api/availability` | Query: `doctorId`, `date` (`YYYY-MM-DD`) | `200 { doctorId, date, slots }`; times are `HH:mm` in IST |
@@ -34,6 +34,10 @@ If the initial booking response is lost and the confirmation review expires or t
 | `discard` | `{ conversationId, proposalId }` | `{ discarded }` |
 
 `appointment`, `before` and `after` contain only `{ doctorId, date, time, status }`. A move keeps the same doctor and uses the IST schedule. Unsubmitted reviews expire after two minutes and do not survive a restart. Confirmation rechecks the current record and slot in the write transaction. A retry of a committed confirmation in the same demo session returns the original committed result, not the latest appointment state; use `lookup` for the current state. Changes do not create new call outcomes. Public creation routes reject `demo-booking-` and `demo-change-` request IDs.
+
+## Optional Local Speech
+
+With the [local speech preview](ai/local-speech.md#enable-local-transcription-in-voice-demo) enabled, `GET /api/clinic` can include `localSpeechPreview: { consentId, playback?: true }`. Both speech POSTs require the demo cookie, an exact literal loopback origin, and the current `X-Medicall-Speech-Consent` header. `POST /api/speech/local` accepts one bounded 16 kHz mono PCM16 WAV and returns an English transcript. `POST /api/speech/local/playback` accepts a JSON object with only `text` (nonblank, up to 500 Unicode code points) and returns no-store English `audio/wav` only when local synthesis is configured. Playback allows one in-flight request and eight attempts per minute per Node process. Its budget is separate from transcription, though the sidecar serves one request at a time. These endpoints do not write conversation data and are unavailable in the hosted demo.
 
 ## Optional Staff Preview API
 

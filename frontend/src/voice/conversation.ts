@@ -39,7 +39,7 @@ const callbackReasonLabels: Record<CallbackReason, string> = {
   appointment: 'Appointment help', staff: 'Speak with clinic staff', other: 'General request',
 };
 const directoryUnavailable = 'I can’t access the clinic directory right now. Retry the directory or try a demo staff callback.';
-const callbackIntent = /\b(?:call(?:\s+me)?\s+back|callbacks?|staff|receptionist|human|real person|transfer|someone call|(?:talk|speak) (?:to|with) someone)\b/;
+const callbackIntent = /\b(?:call(?:\s+me)?\s+back|callbacks?|staff|receptionist|human|real person|transfer|someone (?:call|(?:to )?get in touch)|(?:talk|speak) (?:to|with) someone)\b/;
 const availabilityIntent = /\b(?:availab\w*|slots?|openings|when (?:can i|could i) (?:see|visit)|free (?:today|tomorrow|at|on))\b/;
 const bookingIntent = /\b(?:book(?:ing)?|schedul(?:e|ing)|make (?:an? )?appointment|reserve (?:a )?(?:visit|slot))\b|^appointments?$/;
 const manageVisitIntent = /\b(?:cancel|reschedule|rebook|move|change)(?:\s+\w+){0,5}\s+(?:appointments?|bookings?|visits?)\b|^(?:please )?reschedule(?: please)?$/;

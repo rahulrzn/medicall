@@ -5,18 +5,22 @@ const namePattern = /^[a-zA-Z0-9_-]{1,64}$/u;
 const modelPattern = /^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9][A-Za-z0-9._-]*){0,3}(?::[A-Za-z0-9][A-Za-z0-9._-]*)?$/u;
 const record = (value) => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 
-function nativeRequest({ instructions, input, tools }) {
+function nativeRequest({ instructions, input, tools, history }) {
   if (typeof instructions !== 'string' || !Array.isArray(input) || input.length > 9 ||
       !Array.isArray(tools) || tools.length > 12) throw new Error();
   const messages = [{ role: 'system', content: instructions }];
+  if (!Array.isArray(history) || history.length > 4 || history.some((entry) =>
+    typeof entry?.user !== 'string' || entry.user.length > 500 || typeof entry.assistant !== 'string' || entry.assistant.length > 500)) throw new Error();
+  for (const { user, assistant } of history) messages.push({ role: 'user', content: user }, { role: 'assistant', content: assistant });
+  const firstTurn = messages.length;
   const pending = new Map();
   let count = 0;
   for (const item of input) {
-    if (item?.role === 'user' && typeof item.content === 'string' && messages.length === 1) {
+    if (item?.role === 'user' && typeof item.content === 'string' && messages.length === firstTurn) {
       messages.push({ role: 'user', content: item.content });
     } else if (item?.type === 'function_call' && namePattern.test(item.name) && typeof item.call_id === 'string' && !pending.has(item.call_id)) {
       const args = typeof item.arguments === 'string' && JSON.parse(item.arguments);
-      if (!record(args) || count >= 4 || messages.length < 2) throw new Error();
+      if (!record(args) || count >= 4 || messages.length <= firstTurn) throw new Error();
       let assistant = messages.at(-1);
       if (assistant.role !== 'assistant') {
         if (pending.size) throw new Error();
@@ -34,7 +38,7 @@ function nativeRequest({ instructions, input, tools }) {
       throw new Error();
     }
   }
-  if (pending.size || messages.length < 2) throw new Error();
+  if (pending.size || messages.length <= firstTurn) throw new Error();
   const nativeTools = tools.map(({ type, name, description, parameters }) => {
     if (type !== 'function' || typeof name !== 'string' || !namePattern.test(name) ||
         typeof description !== 'string' || !record(parameters)) throw new Error();
@@ -102,12 +106,12 @@ export function createOllamaProvider({ baseUrl = 'http://127.0.0.1:11434', model
 
   return {
     isLoopback,
-    async generate({ instructions, input, tools, signal } = {}) {
+    async generate({ instructions, input, tools, signal, history = [] } = {}) {
       if (signal?.aborted) throw new Error('Ollama request cancelled.');
       let body;
       let count;
       try {
-        const native = nativeRequest({ instructions, input, tools });
+        const native = nativeRequest({ instructions, input, tools, history });
         count = native.count;
         body = JSON.stringify({ model, messages: native.messages, tools: native.tools, stream: false, think: false,
           options: { temperature: 0, num_ctx: 3072, num_predict: 256 } });

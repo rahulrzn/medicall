@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, realpath } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,11 +8,21 @@ import { createConfirmedActions } from './ai/confirmed-actions.mjs';
 import { reservedBookingRequestId } from './booking-code.mjs';
 import { createBookingManagement } from './booking-management.mjs';
 import { createStaffAudit } from './auth/audit.mjs';
+import { conversationLanguages, createLocalVoiceConversation } from './voice/conversation.mjs';
+import { speechLanguages } from './voice/local.mjs';
 
 const BODY_LIMIT = 4096;
+const LOCAL_AUDIO_LIMIT = 44 + 12 * 16_000 * 2;
+const LOCAL_SPEECH_PATH = '/api/speech/local';
+const LOCAL_PLAYBACK_PATH = `${LOCAL_SPEECH_PATH}/playback`;
+const LOCAL_PLAYBACK_AUDIO_LIMIT = 44 + 30 * 48_000 * 2;
+const LOCAL_PLAYBACK_RATE = { windowMs: 60_000, attempts: 8 };
+const PLAYBACK_JSON = /^[\t\n\r ]*\{[\t\n\r ]*"(?:[^"\\]|\\.)*"[\t\n\r ]*:[\t\n\r ]*"(?:[^"\\]|\\.)*"[\t\n\r ]*\}[\t\n\r ]*$/u;
+const UNSUPPORTED_SPEECH_CONTROLS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/u;
 const SESSION_AGE = 7 * 24 * 60 * 60;
+const DEMO_SESSION_RATE = { windowMs: 60_000, perAddress: 40, process: 240 };
 const HEALTH_PROBE_SESSION = '0'.repeat(64);
-const DEFAULT_DIST = fileURLToPath(new URL('../dist/', import.meta.url));
+export const DEFAULT_DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const REVIEW_ROUTE = /^\/api\/receptionist\/actions\/(propose|confirm|discard|reset)$/u;
 const REVIEW_FIELDS = { propose: ['action', 'details'], confirm: ['proposalId', 'confirmed'], discard: ['proposalId'], reset: [] };
 const BOOKING_ROUTE = /^\/api\/receptionist\/bookings\/(lookup|propose|confirm|discard)$/u;
@@ -45,7 +55,7 @@ function json(response, status, body) {
   response.end(JSON.stringify(body));
 }
 
-async function readObject(request) {
+async function readJsonBody(request) {
   if (request.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
     throw new HttpError(415, 'content_type', 'Send a JSON object.');
   }
@@ -58,13 +68,60 @@ async function readObject(request) {
     if (size > BODY_LIMIT) throw tooLarge;
     chunks.push(chunk);
   }
+  return Buffer.concat(chunks, size);
+}
+
+async function readObject(request) {
+  const body = await readJsonBody(request);
   try {
-    const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const value = JSON.parse(body.toString('utf8'));
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
     return value;
   } catch {
     throw new HttpError(400, 'invalid_json', 'Send a valid JSON object.');
   }
+}
+
+async function readPlaybackText(request) {
+  if (request.headers['content-encoding'] !== undefined) {
+    throw new HttpError(415, 'content_type', 'Send an uncompressed JSON object.');
+  }
+  const body = await readJsonBody(request);
+  let text;
+  try {
+    const source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(body);
+    if (!PLAYBACK_JSON.test(source)) throw new Error();
+    const value = JSON.parse(source);
+    if (!Object.hasOwn(value, 'text')) throw new Error();
+    text = value.text;
+  } catch {
+    throw new HttpError(400, 'invalid_json', 'Send a JSON object with only a text field.');
+  }
+  if (!text.isWellFormed() || [...text].length > 500 || /^[\p{White_Space}\uFEFF]*$/u.test(text)
+    || UNSUPPORTED_SPEECH_CONTROLS.test(text)) {
+    throw new HttpError(400, 'invalid_speech_text', 'Send nonblank text of up to 500 characters for local playback.');
+  }
+  return text;
+}
+
+async function readLocalAudio(request) {
+  if (request.headers['content-type']?.toLowerCase() !== 'audio/wav' || request.headers['content-encoding'] !== undefined) {
+    throw new HttpError(415, 'content_type', 'Send an uncompressed WAV recording.');
+  }
+  const length = request.headers['content-length'];
+  if (!length || !/^\d+$/u.test(length)) throw new HttpError(411, 'length_required', 'Send a complete recording.');
+  const size = Number(length);
+  const tooLarge = new HttpError(413, 'body_too_large', 'Record for no more than 12 seconds.');
+  if (size > LOCAL_AUDIO_LIMIT) throw tooLarge;
+  if (size < 44) throw new HttpError(400, 'invalid_audio', 'Record a short message and try again.');
+  const audio = Buffer.alloc(size);
+  let offset = 0;
+  for await (const chunk of request.iterator({ destroyOnReturn: false })) {
+    if (offset + chunk.length > size) throw tooLarge;
+    offset += chunk.copy(audio, offset);
+  }
+  if (offset !== size) throw new HttpError(400, 'invalid_audio', 'The recording was incomplete.');
+  return audio;
 }
 
 async function readStaffCreation(request) {
@@ -104,6 +161,14 @@ function checkOrigin(request, publicOrigin, required = false) {
   }
 }
 
+function localSpeechOrigin(request) {
+  const address = request.socket.localAddress;
+  const host = address === '::1' ? '[::1]' : address === '127.0.0.1' ? address : null;
+  const port = request.socket.localPort;
+  const authority = host && (port === 80 ? host : `${host}:${port}`);
+  return authority && request.headers.host === authority ? `http://${authority}` : null;
+}
+
 async function servePage(request, response, pathname, dist) {
   if (!['GET', 'HEAD'].includes(request.method)) throw new HttpError(405, 'method_not_allowed', 'Use GET or HEAD.');
   const file = resolve(dist, `.${pathname === '/' ? '/index.html' : decodeURIComponent(pathname)}`);
@@ -111,7 +176,9 @@ async function servePage(request, response, pathname, dist) {
   if (!file.startsWith(`${dist}${sep}`) || !MIME.has(extension)) throw new HttpError(404, 'not_found', 'Page not found.');
   let content;
   try {
-    content = await readFile(file);
+    const [publicRoot, publicFile] = await Promise.all([realpath(dist), realpath(file)]);
+    if (!publicFile.startsWith(`${publicRoot}${sep}`)) throw new HttpError(404, 'not_found', 'Page not found.');
+    content = await readFile(publicFile);
   } catch (error) {
     if (error.code !== 'ENOENT' && error.code !== 'EISDIR') throw error;
     if (pathname === '/') throw new HttpError(503, 'build_missing', 'Build the web app with npm run build first.');
@@ -125,7 +192,7 @@ async function servePage(request, response, pathname, dist) {
   response.end(request.method === 'HEAD' ? undefined : content);
 }
 
-export function createApp({ store, dist = DEFAULT_DIST, publicOrigin, receptionist, aiPreview, staffAccess, writeStaffAudit }) {
+export function createApp({ store, dist = DEFAULT_DIST, publicOrigin, receptionist, aiPreview, staffAccess, writeStaffAudit, staffAuditReady, localSpeech, localVoiceProvider, trustedProxy }) {
   if (staffAccess && (!publicOrigin?.startsWith('https://') || URL.parse(publicOrigin)?.origin !== publicOrigin)) {
     throw new TypeError('Staff preview requires an exact HTTPS public origin.');
   }
@@ -137,23 +204,126 @@ export function createApp({ store, dist = DEFAULT_DIST, publicOrigin, receptioni
     (egress === 'loopback_fictional_prompts' && provider === 'ollama')
   ) ? { provider, egress, consentId: randomUUID() } : undefined;
   const confirmedActions = createConfirmedActions({ store });
+  const localVoice = !publicOrigin && localVoiceProvider && createLocalVoiceConversation({ store, actions: confirmedActions, provider: localVoiceProvider });
   const bookingManagement = createBookingManagement(store);
   const staffAudit = staffAccess && writeStaffAudit && createStaffAudit(writeStaffAudit);
   const sessionRate = new Map();
+  let sessionWindowEnd = 0;
+  let sessionTotal = 0;
+  const speechConsent = !publicOrigin && localSpeech ? randomUUID() : null;
+  const playbackEnabled = speechConsent && typeof localSpeech.synthesize === 'function';
+  let speechActive = false;
+  let speechWindow = -1;
+  let speechAttempts = 0;
+  let playbackActive = false;
+  let playbackWindowEnd = 0;
+  let playbackAttempts = 0;
   const activeTurns = new Set();
   let turnWindow = 0;
   let totalTurns = 0;
   const workspaceTurns = new Map();
 
   function allowSession(address) {
-    const window = Math.floor(Date.now() / 60000);
-    for (const [key, entry] of sessionRate) {
-      if (entry.window !== window) sessionRate.delete(key);
+    const elapsed = performance.now();
+    if (elapsed >= sessionWindowEnd) {
+      sessionWindowEnd = elapsed + DEMO_SESSION_RATE.windowMs;
+      sessionTotal = 0;
+      sessionRate.clear();
     }
-    const entry = sessionRate.get(address) ?? { window, count: 0 };
-    entry.count += 1;
-    sessionRate.set(address, entry);
-    if (entry.count > 40) throw new HttpError(429, 'slow_down', 'Wait a minute before creating another demo workspace.');
+    const count = sessionRate.get(address) ?? 0;
+    if (count >= DEMO_SESSION_RATE.perAddress || sessionTotal >= DEMO_SESSION_RATE.process) {
+      throw new HttpError(429, 'slow_down', 'Wait a minute before creating another demo workspace.');
+    }
+    sessionRate.set(address, count + 1);
+    sessionTotal += 1;
+  }
+
+  async function playLocalSpeech(request, response, language) {
+    const now = performance.now();
+    if (now >= playbackWindowEnd) {
+      playbackWindowEnd = now + LOCAL_PLAYBACK_RATE.windowMs;
+      playbackAttempts = 0;
+    }
+    if (playbackActive || playbackAttempts >= LOCAL_PLAYBACK_RATE.attempts) {
+      throw new HttpError(429, 'speech_busy', 'Local playback is busy. Try again in a moment.');
+    }
+    const controller = new AbortController();
+    const disconnect = () => controller.abort();
+    response.once('close', disconnect);
+    playbackActive = true;
+    try {
+      const text = await readPlaybackText(request);
+      if (controller.signal.aborted || response.destroyed) return;
+      playbackAttempts += 1;
+      let wav;
+      try {
+        wav = await localSpeech.synthesize({ text, language, signal: controller.signal });
+        if (!(wav instanceof Uint8Array) || wav.byteLength < 44 || wav.byteLength > LOCAL_PLAYBACK_AUDIO_LIMIT) throw new Error();
+      } catch {
+        if (controller.signal.aborted || response.destroyed) return;
+        throw new HttpError(503, 'speech_unavailable', 'Local playback is unavailable.');
+      }
+      if (controller.signal.aborted || response.destroyed) return;
+      response.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': wav.byteLength, 'Cache-Control': 'no-store' });
+      return response.end(wav);
+    } finally {
+      playbackActive = false;
+      response.off('close', disconnect);
+    }
+  }
+
+  async function localSpeechRoute(request, response, { pathname, search }) {
+    const playback = pathname === LOCAL_PLAYBACK_PATH;
+    if (!speechConsent || (playback && !playbackEnabled)) throw new HttpError(404, 'not_found', 'API endpoint not found.');
+    const origin = localSpeechOrigin(request);
+    if (!origin) throw new HttpError(403, 'origin_denied', 'Open the demo at its literal loopback address.');
+    checkOrigin(request, origin, request.method !== 'GET');
+    const language = search ? /^\?language=([a-z]+)$/u.exec(search)?.[1] : 'en';
+    if ((search && (!localVoice || request.method !== 'POST')) ||
+        (!speechLanguages.includes(language) && (playback || language !== 'auto'))) {
+      throw new HttpError(400, 'invalid_speech_options', 'Choose one available speech language.');
+    }
+    if (request.method === 'GET' && !playback) return json(response, 200, { enabled: true, consentId: speechConsent });
+    if (request.method !== 'POST') throw new HttpError(405, 'method_not_allowed', playback ? 'Use POST.' : 'Use GET or POST.');
+    if (request.headers['x-medicall-speech-consent'] !== speechConsent) {
+      throw new HttpError(409, 'speech_consent_required', 'Enable the current local speech preview again.');
+    }
+    if (playback) return playLocalSpeech(request, response, language);
+    const window = Math.floor(Date.now() / 60_000);
+    if (speechWindow !== window) {
+      speechWindow = window;
+      speechAttempts = 0;
+    }
+    if (speechActive || speechAttempts >= 12) {
+      throw new HttpError(429, 'speech_busy', 'Local speech is busy. Try again or type your message.');
+    }
+    const controller = new AbortController();
+    const disconnect = () => controller.abort();
+    response.once('close', disconnect);
+    speechActive = true;
+    try {
+      const audio = await readLocalAudio(request);
+      if (controller.signal.aborted) return;
+      speechAttempts += 1;
+      let result;
+      try {
+        result = await localSpeech.transcribe({ audio, language, signal: controller.signal });
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        if (error?.code === 'LOCAL_SPEECH_INVALID_AUDIO') {
+          throw new HttpError(400, 'invalid_audio', 'Record a short message and try again.');
+        }
+        throw new HttpError(503, 'speech_unavailable', 'Local transcription is unavailable. Try again or type your message.');
+      }
+      if (controller.signal.aborted) return;
+      if (typeof result?.text !== 'string' || result.text.length > 500) {
+        throw new HttpError(503, 'speech_unavailable', 'Local transcription is unavailable. Try again or type your message.');
+      }
+      return json(response, 200, { text: result.text.trim() });
+    } finally {
+      speechActive = false;
+      response.off('close', disconnect);
+    }
   }
 
   async function answerTurn(request, response, session) {
@@ -215,6 +385,41 @@ export function createApp({ store, dist = DEFAULT_DIST, publicOrigin, receptioni
     return json(response, 200, { reset: confirmedActions.reset(session, conversationId) });
   }
 
+  async function voiceRoute(request, response, session, pathname) {
+    const origin = localSpeechOrigin(request);
+    if (pathname === '/api/voice/status' && request.method === 'GET') {
+      if (!origin || !localVoice) return json(response, 200, { configured: false });
+      checkOrigin(request, origin);
+      return json(response, 200, { configured: true, languages: conversationLanguages, speechConsent: speechConsent ?? null, playback: Boolean(playbackEnabled) });
+    }
+    if (!localVoice || !origin) throw new HttpError(404, 'voice_disabled', 'Local voice is not enabled at this address.');
+    if (request.method !== 'POST') throw new HttpError(405, 'method_not_allowed', 'Use POST.');
+    checkOrigin(request, origin, true);
+    const { synthetic, ...input } = await readObject(request);
+    if (synthetic !== true) throw new HttpError(400, 'synthetic_consent_required', 'Use fictional details only in this workspace.');
+    if (response.destroyed) return;
+    if (pathname === '/api/voice/reset') {
+      if (Object.keys(input).length !== 1) throw new HttpError(400, 'invalid_voice_turn', 'Send only a conversation ID.');
+      localVoice.reset(session, input.conversationId);
+      return json(response, 200, { reset: true });
+    }
+    const control = new AbortController();
+    const disconnect = () => control.abort();
+    response.once('close', disconnect);
+    try {
+      const signal = AbortSignal.any([control.signal, AbortSignal.timeout(30_000)]);
+      const answer = await localVoice.turn(session, input, signal);
+      if (!response.destroyed) return json(response, 200, answer);
+    } catch (error) {
+      if (response.destroyed) return;
+      if (error?.name === 'TimeoutError') throw new HttpError(504, 'voice_timeout', 'The local model timed out. Try again.');
+      if (error?.name === 'AbortError') throw new HttpError(409, 'voice_interrupted', 'The voice conversation was interrupted.');
+      throw error;
+    } finally {
+      response.off('close', disconnect);
+    }
+  }
+
   async function manageBooking(request, response, session, operation) {
     checkOrigin(request, publicOrigin, true);
     const { synthetic, ...fields } = await readObject(request);
@@ -232,7 +437,7 @@ export function createApp({ store, dist = DEFAULT_DIST, publicOrigin, receptioni
     return json(response, 200, { appointment: bookingManagement.confirm(session, conversationId, proposalId) });
   }
 
-  async function authorizedStaffRoute(request, response, { pathname, searchParams }, audit) {
+  async function authorizedStaffRoute(request, response, { pathname, searchParams }, address, audit) {
     if (!staffAccess) throw new HttpError(404, 'not_found', 'API endpoint not found.');
     const { auth, clinics } = staffAccess;
     const { method } = request;
@@ -244,7 +449,7 @@ export function createApp({ store, dist = DEFAULT_DIST, publicOrigin, receptioni
       if (Object.keys(body).length !== 2 || !Object.hasOwn(body, 'username') || !Object.hasOwn(body, 'password')) {
         throw new HttpError(400, 'invalid_credentials_body', 'Send only username and password.');
       }
-      const login = await auth.login(body, request.socket.remoteAddress);
+      const login = await auth.login(body, address);
       if (!login || !clinics.has(login.staff.workspaceKey)) {
         if (login) auth.logout(login.token);
         throw new HttpError(401, 'staff_login_failed', 'Unable to sign in. Check your details or try again later.');
@@ -306,18 +511,18 @@ export function createApp({ store, dist = DEFAULT_DIST, publicOrigin, receptioni
     throw new HttpError(404, 'not_found', 'API endpoint not found.');
   }
 
-  async function staffRoute(request, response, url) {
-    if (!staffAudit) return authorizedStaffRoute(request, response, url);
+  async function staffRoute(request, response, url, address) {
+    if (!staffAudit) return authorizedStaffRoute(request, response, url, address);
     const route = url.pathname.slice('/api/staff'.length);
     const mutation = request.method === 'PATCH' && STAFF_MUTATION.exec(route);
     const action = mutation ? (mutation[1] === 'appointments' ? 'appointment.update' : 'callback.complete')
       : STAFF_AUDIT_ACTIONS.get(`${request.method} ${route}`);
-    if (!action) return authorizedStaffRoute(request, response, url);
+    if (!action) return authorizedStaffRoute(request, response, url, address);
 
     const audit = { action };
     let status;
     try {
-      const result = await authorizedStaffRoute(request, response, url, audit);
+      const result = await authorizedStaffRoute(request, response, url, address, audit);
       status = response.statusCode;
       return result;
     } catch (error) {
@@ -329,7 +534,7 @@ export function createApp({ store, dist = DEFAULT_DIST, publicOrigin, receptioni
     }
   }
 
-  return createServer({ headersTimeout: 10000, requestTimeout: 20000 }, async (request, response) => {
+  const server = createServer({ headersTimeout: 10000, requestTimeout: 20000, ...(trustedProxy ? { maxHeaderSize: 16 * 1024 } : {}) }, async (request, response) => {
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Referrer-Policy', 'no-referrer');
     response.setHeader('Permissions-Policy', 'microphone=(self), camera=(), geolocation=()');
@@ -338,18 +543,22 @@ export function createApp({ store, dist = DEFAULT_DIST, publicOrigin, receptioni
       const url = new URL(request.url, 'http://localhost');
       const { pathname, searchParams } = url;
       const method = request.method;
-      if (!pathname.startsWith('/api/')) return await servePage(request, response, pathname, distRoot);
       if (method === 'GET' && pathname === '/api/health') {
         try {
           store.hasSession(HEALTH_PROBE_SESSION);
+          if (staffAudit && staffAuditReady && !staffAuditReady()) return json(response, 503, { status: 'unavailable' });
         } catch {
           return json(response, 503, { status: 'unavailable' });
         }
         return json(response, 200, { status: 'ok' });
       }
 
+      const address = trustedProxy ? trustedProxy(request) : request.socket.remoteAddress;
+      if (trustedProxy && !address) throw new HttpError(403, 'proxy_required', 'Open Medicall through its configured HTTPS proxy.');
+      if (!pathname.startsWith('/api/')) return await servePage(request, response, pathname, distRoot);
+
       if (pathname === '/api/staff' || pathname.startsWith('/api/staff/')) {
-        return await staffRoute(request, response, url);
+        return await staffRoute(request, response, url, address);
       }
 
       checkOrigin(request, publicOrigin);
@@ -358,7 +567,7 @@ export function createApp({ store, dist = DEFAULT_DIST, publicOrigin, receptioni
       if (method === 'POST' && pathname === '/api/session') {
         await readObject(request);
         if (!session) {
-          allowSession(request.socket.remoteAddress);
+          allowSession(address);
           const token = randomBytes(32).toString('hex');
           store.createSession(digest(token));
           response.setHeader('Set-Cookie', `medicall_demo=${token}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${SESSION_AGE}${secure}`);
@@ -367,6 +576,8 @@ export function createApp({ store, dist = DEFAULT_DIST, publicOrigin, receptioni
       }
       if (!session) throw new HttpError(401, 'demo_session_required', 'Start or reload your demo workspace.');
 
+      if (pathname === LOCAL_SPEECH_PATH || pathname === LOCAL_PLAYBACK_PATH) return await localSpeechRoute(request, response, url);
+      if (pathname === '/api/voice/status' || pathname === '/api/voice/turn' || pathname === '/api/voice/reset') return await voiceRoute(request, response, session, pathname);
       if (method === 'GET' && pathname === '/api/receptionist') return json(response, 200, { enabled: Boolean(preview) });
       if (method === 'POST' && pathname === '/api/receptionist/turn') return await answerTurn(request, response, session);
       const review = method === 'POST' && REVIEW_ROUTE.exec(pathname);
@@ -375,7 +586,9 @@ export function createApp({ store, dist = DEFAULT_DIST, publicOrigin, receptioni
       if (booking) return await manageBooking(request, response, session, booking[1]);
       if (method === 'GET' && pathname === '/api/overview') return json(response, 200, store.overview(session));
       if (method === 'GET' && pathname === '/api/clinic') {
-        return json(response, 200, { ...store.directory(), aiAvailable: Boolean(preview), aiPreview: preview });
+        const localSpeechPreview = speechConsent && localSpeechOrigin(request)
+          ? { consentId: speechConsent, ...(playbackEnabled && { playback: true }) } : undefined;
+        return json(response, 200, { ...store.directory(), aiAvailable: Boolean(preview), aiPreview: preview, localSpeechPreview });
       }
       if (method === 'GET' && pathname === '/api/availability') {
         return json(response, 200, store.availability(session, { doctorId: searchParams.get('doctorId'), date: searchParams.get('date') }));
@@ -408,4 +621,6 @@ export function createApp({ store, dist = DEFAULT_DIST, publicOrigin, receptioni
       return json(response, 500, { error: 'The demo could not finish this request.', code: 'internal_error' });
     }
   });
+  if (trustedProxy) server.maxHeadersCount = 0;
+  return server;
 }
